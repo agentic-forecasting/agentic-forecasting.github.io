@@ -1,0 +1,82 @@
+// The taxonomy drawn on the overview page: 11 domains and a control group of market prices.
+// Tasks that are live come from index.json; LIVE gives each one its domain and a short label,
+// and PLANNED lists the tasks in preparation, which become live tasks once their Task merges.
+
+// [id, name, label on the ring]
+export const DOMAINS = [
+  ["energy", "Energy", ["Energy"]],
+  ["weather-environment", "Weather and environment", ["Weather &", "environment"]],
+  ["space-weather", "Space weather", ["Space", "weather"]],
+  ["public-health", "Public health", ["Public", "health"]],
+  ["macroeconomy", "Macroeconomy", ["Macro-", "economy"]],
+  ["agriculture-food", "Agriculture and food", ["Agriculture", "& food"]],
+  ["industry-logistics", "Industry and logistics", ["Industry &", "logistics"]],
+  ["mobility-tourism", "Mobility and tourism", ["Mobility &", "tourism"]],
+  ["consumer-retail", "Consumer and retail", ["Consumer", "& retail"]],
+  ["digital-media", "Digital and media", ["Digital", "& media"]],
+  ["public-services", "Public services", ["Public", "services"]],
+  ["markets", "Financial markets (control)", ["Control:", "markets"]],
+];
+export const CONTROL = "markets";
+
+// [task id, domain, short label]
+export const LIVE = [
+  ["ercot_peak_load", "energy", "ERCOT peak load"],
+  ["gb_gas_demand", "energy", "GB gas demand"],
+  ["swpp_daily_wind", "energy", "SPP wind"],
+  ["nz_otahuhu_daily_price", "energy", "NZ power price"],
+  ["us_natgas_storage_change", "energy", "US gas storage"],
+  ["us_weekly_gasoline_price", "energy", "US gasoline price"],
+  ["lax_daily_tmax", "weather-environment", "LAX max temp"],
+  ["toronto_aqhi", "weather-environment", "Toronto AQHI"],
+  ["mississippi_st_louis_stage", "weather-environment", "Mississippi stage"],
+  ["norfolk_daily_high_water", "weather-environment", "Norfolk high water"],
+  ["kp_index_daily_max", "space-weather", "Kp index"],
+  ["us_flu_hospital_admissions", "public-health", "US flu admissions"],
+  ["rio_weekly_dengue", "public-health", "Rio dengue"],
+  ["scotland_weekly_ae", "public-health", "Scotland A&E"],
+  ["us_initial_jobless_claims", "macroeconomy", "US jobless claims"],
+  ["norway_structural_liquidity", "macroeconomy", "Norway liquidity"],
+  ["us_weekly_corn_export_inspections", "agriculture-food", "Corn export inspections"],
+  ["us_saturday_hog_slaughter", "agriculture-food", "Saturday hog slaughter"],
+  ["conus_drought_area", "agriculture-food", "US drought area"],
+  ["tsa_checkpoint_throughput", "mobility-tourism", "TSA throughput"],
+  ["mta_bt_daily_crossings", "mobility-tourism", "MTA bridges & tunnels"],
+  ["vercel_anthropic_spend_share", "digital-media", "Vercel spend share"],
+  ["wikipedia_ai_pageviews", "digital-media", "Wikipedia AI views"],
+  ["gdelt_ai_news_volume", "digital-media", "GDELT AI news"],
+  ["aapl_daily_close", "markets", "AAPL close"],
+  ["boc_usd_cad", "markets", "USD/CAD"],
+  ["cbot_corn_settle", "markets", "CBOT corn"],
+];
+
+// [task id, domain, short label, title]
+export const PLANNED = [
+  ["aemo_nsw_peak_demand", "energy", "NSW peak demand", "New South Wales daily peak electricity demand (AEMO operational demand)"],
+  ["berlin_fire_brigade_missions", "public-services", "Berlin fire missions", "Berlin Fire Brigade daily missions"],
+  ["boj_current_account_balance", "macroeconomy", "BoJ current accounts", "Bank of Japan current account balances"],
+  ["brazil_pix_daily_transactions", "consumer-retail", "Brazil Pix", "Brazil daily Pix transactions"],
+  ["denmark_net_position", "macroeconomy", "Danish net position", "Danish banks' net position at Danmarks Nationalbank"],
+  ["f107_solar_radio_flux", "space-weather", "F10.7 flux", "10.7 cm solar radio flux (F10.7)"],
+  ["gb_peak_demand", "energy", "GB peak demand", "GB daily peak electricity demand"],
+  ["geo_electron_fluence", "space-weather", "GEO electrons", "Daily >2 MeV electron fluence at geostationary orbit"],
+  ["germany_hospital_bed_occupancy", "public-health", "Germany bed occupancy", "Germany daily hospital normal-ward bed occupancy"],
+  ["germany_industrial_gas_consumption", "industry-logistics", "German industrial gas", "Germany daily industrial gas consumption (RLM)"],
+  ["hk_mainland_visitor_arrivals", "mobility-tourism", "HK mainland visitors", "Hong Kong daily Mainland visitor arrivals"],
+  ["italy_industrial_gas_consumption", "industry-logistics", "Italian industrial gas", "Italy daily industrial gas consumption"],
+  ["kr_daily_cinema_admissions", "digital-media", "Korea cinema admissions", "South Korea daily cinema admissions"],
+  ["ny_lottery_draw_sales", "digital-media", "NY lottery sales", "New York Lottery daily draw-game sales"],
+  ["nyc_311_heat_hot_water", "public-services", "NYC 311 heat", "NYC 311 heat and hot-water complaints"],
+  ["nyc_311_water_sewer", "public-services", "NYC 311 water & sewer", "NYC 311 water and sewer requests"],
+  ["nyc_subway_daily_ridership", "mobility-tourism", "NYC subway", "NYC subway daily ridership"],
+  ["parana_rosario_water_level", "weather-environment", "Paraná at Rosario", "Paraná River water level at Rosario (midnight reading)"],
+  ["rhine_kaub_water_level", "weather-environment", "Rhine at Kaub", "Rhine water level at Kaub (daily mean)"],
+  ["seoul_subway_daily_ridership", "mobility-tourism", "Seoul subway", "Seoul subway daily ridership"],
+  ["sf_buoy_daily_wave_height", "weather-environment", "SF wave height", "Daily wave height off San Francisco (NDBC 46026)"],
+  ["taipei_vegetable_market_volume", "agriculture-food", "Taipei vegetable volume", "Taipei wholesale vegetable trading volume"],
+  ["uk_voter_registration_applications", "digital-media", "UK voter registration", "UK online voter registration applications"],
+  ["us_daily_cattle_slaughter", "agriculture-food", "US daily cattle slaughter", "US daily cattle slaughter"],
+  ["us_daily_hog_slaughter", "agriculture-food", "US daily hog slaughter", "US daily hog slaughter"],
+  ["us_treasury_general_account", "macroeconomy", "Treasury cash (TGA)", "US Treasury General Account balance"],
+  ["zurich_bahnhofstrasse_pedestrians", "consumer-retail", "Zurich pedestrians", "Zurich Bahnhofstrasse daily pedestrians"],
+];

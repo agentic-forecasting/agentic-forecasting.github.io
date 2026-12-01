@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forecasting the Real World with AI Agents</title>
+  <meta name="description" content="Forecasting the Real World with AI Agents: a live benchmark in which AI agents forecast real-world time series across the economy and society, scored against the actual values and compared with time-series foundation models, statistical models and official forecasts.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <script src="vendor/d3.v7.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true"></span>Agentic Forecasting</a>
+      <nav class="nav" id="nav" aria-label="Main"></nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </header>
+  <main id="app" class="wrap" aria-live="polite"></main>
+  <footer class="footer">
+    <div class="wrap">
+      <span>Every forecast is submitted before the outcome is known and scored against the first published value.</span>
+      <span id="generated"></span>
+    </div>
+  </footer>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+</body>
+</html>
