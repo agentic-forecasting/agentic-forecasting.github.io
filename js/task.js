@@ -60,7 +60,7 @@ function targetSection(t) {
           h("dt", {}, "Definition"), h("dd", {}, s.y.definition),
           h("dt", {}, "Scored against"), h("dd", {}, s.y.settlement),
           h("dt", {}, "Source"), h("dd", {}, sourceLink(s.y.source)))),
-      h("div", {}, chart, h("p", { class: "note" }, `First published values. Blue ticks mark the run dates.`))));
+      h("div", {}, chart, h("p", { class: "note" }, `First published values. The ticks along the axis mark the run dates.`))));
 }
 
 const ahead = (x) => (x == null ? "" : x === 1 ? " 1 day ahead" : ` ${x} days ahead`);

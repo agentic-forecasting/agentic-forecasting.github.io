@@ -1,4 +1,6 @@
-// Hash router: #/ overview, #/tasks, #/t/<task> a task, #/t/<task>/<date> a run day, #/methods.
+// Hash router: #/ overview, #/tasks, #/t/<task> a task, #/t/<task>/<date> a run day, #/analysis,
+// #/methods.
+import { analysisPage } from "./analysis.js";
 import { GITHUB, RESULTS } from "./config.js";
 import { load } from "./data.js";
 import { dayPage } from "./day.js";
@@ -17,6 +19,7 @@ function renderNav(path) {
   nav.replaceChildren(...[
     link("#/", "Overview", path === "/", "home"),
     link("#/tasks", "Tasks", path === "/tasks" || path.startsWith("/t/")),
+    link("#/analysis", "Analysis", path === "/analysis"),
     link("#/methods", "Methods", path === "/methods"),
     link(`https://huggingface.co/datasets/${RESULTS}`, "Data", false, "ext"),
     GITHUB ? link(GITHUB, "Tasks repo", false, "ext") : null,
@@ -41,6 +44,7 @@ async function route() {
     const task = path.match(/^\/t\/([\w-]+)$/);
     if (day) await dayPage(app, index, day[1], day[2], params);
     else if (task) await taskPage(app, index, task[1], params);
+    else if (path === "/analysis") await analysisPage(app, index, params);
     else if (path === "/methods") methods(app, index);
     else if (path === "/tasks") tasksPage(app, index, params);
     else overview(app, index);
