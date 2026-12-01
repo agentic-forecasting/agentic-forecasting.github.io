@@ -103,7 +103,8 @@ function hero(index) {
     keyFigure(index));
 }
 
-const domainCount = (index) => coverageGroups(index).filter((g) => g.items.some((t) => t.live)).length;
+// domains with a live task now, retiring ones included (the masthead counts what runs today)
+const domainCount = (index) => coverageGroups(index, false).filter((g) => g.items.some((t) => t.live)).length;
 
 /** The research questions, each leading to where the site answers it. */
 function asks() {
@@ -119,11 +120,13 @@ function asks() {
 
 /** What the benchmark covers: the taxonomy as a disc, one slot per task. */
 function coverage(index) {
-  const tasks = coverageGroups(index).flatMap((g) => g.items);
+  const groups = coverageGroups(index);
+  const tasks = groups.flatMap((g) => g.items);
   const live = tasks.filter((t) => t.live).length, planned = tasks.length - live;
+  const domains = groups.filter((g) => !g.control && g.items.length).length;
   return h("section", { class: "section" },
     sectionHead("coverage", "What we forecast",
-      `${live} tasks across ${domainCount(index)} domains of the economy and society${planned ? `, with ${planned} more in preparation` : ""}. Every series is published by an authoritative source, and its forecast matters for real decisions.`,
+      `${tasks.length} tasks across ${domains} domains of the economy and society, with market prices as a control${planned ? `: ${live} live and ${planned} in preparation` : ""}. Every series is published by an authoritative source, and its forecast matters for real decisions.`,
       h("a", { class: "button", href: "#/tasks" }, "Browse all tasks")),
     taxonomyDisc(index));
 }

@@ -1,6 +1,6 @@
 // The taxonomy as a disc: domains on the inner ring, one slot per task on the outer ring.
 // Live tasks come from index.json; tasks in preparation come from coverage-data.js.
-import { CONTROL, DOMAINS, LIVE, PLANNED } from "./coverage-data.js";
+import { CONTROL, DOMAINS, LIVE, PLAN, PLANNED } from "./coverage-data.js";
 import { dayLabel, h } from "./util.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -36,8 +36,9 @@ function radial(r, a, lines, cls, outward) {
 
 const clip = (text, n = 24) => (text.length > n ? `${text.slice(0, n - 1).trimEnd()}…` : text);
 
-/** Every domain with its tasks: live tasks first, then the tasks in preparation. */
-export function coverageGroups(index) {
+/** Every domain with its tasks: live tasks first, then the tasks in preparation. With `plan`, live
+ * tasks that the current plan retires are left out. */
+export function coverageGroups(index, plan = true) {
   const known = new Map([...LIVE, ...PLANNED].map(([id, domain, label, title]) => [id, { domain, label, title: title || label }]));
   const ids = new Set(DOMAINS.map(([id]) => id));
   const live = new Set(index.tasks.map((t) => t.id));
@@ -50,9 +51,9 @@ export function coverageGroups(index) {
   return DOMAINS.map(([id, name, label]) => ({
     id, name, label, control: id === CONTROL,
     items: [
-      ...index.tasks.filter((t) => place(t) === id)
+      ...index.tasks.filter((t) => place(t) === id && (!plan || PLAN.has(t.id)))
         .map((t) => ({ id: t.id, label: known.get(t.id)?.label ?? clip(t.title), title: t.title, since: t.live_since, live: true })),
-      ...[...known].filter(([task, k]) => k.domain === id && !live.has(task))
+      ...[...known].filter(([task, k]) => k.domain === id && !live.has(task) && (!plan || PLAN.has(task)))
         .map(([task, k]) => ({ id: task, label: k.label, title: k.title, live: false })),
     ],
   }));
@@ -67,9 +68,9 @@ export function taxonomyDisc(index) {
 
   const center = h("div", { class: "disc-center", "aria-hidden": "true" });
   const idle = () => center.replaceChildren(
-    h("div", { class: "disc-big" }, String(nLive)),
-    h("div", { class: "disc-line" }, "live tasks"),
-    nPlanned ? h("div", { class: "disc-sub" }, `${nPlanned} in preparation`) : "");
+    h("div", { class: "disc-big" }, String(all.length)),
+    h("div", { class: "disc-line" }, "tasks"),
+    h("div", { class: "disc-sub" }, nPlanned ? `${nLive} live · ${nPlanned} in preparation` : "all live"));
   const box = h("div", { class: "disc" });
   const clear = () => { box.classList.remove("dim"); box.querySelectorAll(".hl").forEach((el) => el.classList.remove("hl")); idle(); };
   const light = (...els) => { clear(); box.classList.add("dim"); els.forEach((el) => el.classList.add("hl")); };
