@@ -225,7 +225,7 @@ export const ANALYSIS = {
   {
    "task": "cbot_corn_settle",
    "title": "CBOT corn futures settlement",
-   "group": "Controls: market prices",
+   "group": "Financial markets",
    "n": 9,
    "codex": 26.0601,
    "tsfm": 21.289,
@@ -240,7 +240,7 @@ export const ANALYSIS = {
   {
    "task": "boc_usd_cad",
    "title": "Bank of Canada USD/CAD daily average reference rate",
-   "group": "Controls: market prices",
+   "group": "Financial markets",
    "n": 14,
    "codex": 44.4405,
    "tsfm": 45.2004,
@@ -255,7 +255,7 @@ export const ANALYSIS = {
   {
    "task": "aapl_daily_close",
    "title": "AAPL daily closing price",
-   "group": "Controls: market prices",
+   "group": "Financial markets",
    "n": 14,
    "codex": 53.7304,
    "tsfm": 20.0091,
