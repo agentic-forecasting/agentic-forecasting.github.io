@@ -8,7 +8,7 @@ import { scoringSection } from "./scoring.js";
 import { KIND_GROUP, bySystem, h, logo, md, more, sectionHead, tex } from "./util.js";
 
 const KIND_TEXT = {
-  agent: "General-purpose AI agents, such as Codex and Claude Code, that were not built for forecasting. They run unmodified in an ALE sandbox with a shell and open internet access. Each agent receives only the task instruction and the run date, and must find everything else itself, including the history of the series. Agents built specifically for forecasting will be added as a separate group.",
+  agent: "General-purpose AI agents, such as Codex and Claude Code, that were not built for forecasting. They run unmodified in an Orbit sandbox with a shell and open internet access. Each agent receives only the task instruction and the run date, and must find everything else itself, including the history of the series. Agents built specifically for forecasting will be added as a separate group.",
   tsfm: "Time-series foundation models (TSFMs), used zero-shot. Each receives the curated input $X_d$: the history of the series and covariates selected by the task author. They show what a strong model achieves with inputs chosen by a person and no search. A history-only variant shows how much the covariates add.",
   expert: "The forecast of the same series published by an official agency or by experts. We use the first issue published after the deadline, which no agent can see; earlier issues are public. Each task has its own official forecast, described on the task's page:",
   statistical: "Classical models from the StatsForecast library, fitted only to the history of the series in $X_d$, with no covariates and no internet access. Their quantiles are the bounds of each model's prediction intervals (for simple exponential smoothing, conformal intervals based on its errors on the most recent part of the history). They show how accurate a forecast can be with the history alone.",
@@ -144,7 +144,7 @@ function replay(index) {
         row(h("strong", {}, "Continual agents"), "The same, starting from the sandbox and conversation of their previous run (see Continual agents).", "Not replayed."),
         row(h("strong", {}, "Foundation models and statistical models"), md("The curated input $X_d$, recorded before the run starts."), "Not replayed. Their live forecasts are shown for reference."),
         row(h("strong", {}, "Official forecast"), "The first issue published after the deadline, which no agent can see.", "Not replayed.")))),
-    h("p", { class: "note section-foot" }, md("Formally, the archive of run $d$ is $A_d = \\bigcup_a M_{a,d}$, the union of the sources $M_{a,d}$ saved by each agent $a$. Each run becomes a separate ALE task (for example, ercot-peak-load-mock-<date>). Replays have been run on request since November 2, 2026. Until October 23, 2026, live agents also received $X_d$; those early runs are not shown.")));
+    h("p", { class: "note section-foot" }, md("Formally, the archive of run $d$ is $A_d = \\bigcup_a M_{a,d}$, the union of the sources $M_{a,d}$ saved by each agent $a$. Each run becomes a separate Orbit task (for example, ercot-peak-load-mock-<date>). Replays have been run on request since November 2, 2026. Until October 23, 2026, live agents also received $X_d$; those early runs are not shown.")));
 }
 
 function continual(index) {
@@ -240,7 +240,7 @@ function taxonomy(index) {
     h("div", { class: "card" }, h("dl", { class: "def" },
       h("dt", {}, "Domains"), h("dd", {}, domains.map((d) => `${d.name} (${count(d)} ${count(d) === 1 ? "task" : "tasks"})`).join(", "), "."),
       drivers.length ? [h("dt", {}, "Main driver"), h("dd", {}, `Each task also records the main source of variation that public information can explain: ${drivers.join(", ").toLowerCase()}.`)] : null,
-      h("dt", {}, "Market prices"), h("dd", {}, "Prices set in liquid markets serve as controls. Under the semi-strong efficient-market hypothesis, public information is already reflected in the price, so it should add little to a forecast of the mean.")),
+      h("dt", {}, "Financial markets"), h("dd", {}, "The tasks in this domain forecast prices set in liquid markets. Under the semi-strong efficient-market hypothesis, public information is already reflected in the price, so it should add little to a forecast of the mean. These tasks are compared with a no-change forecast, the latest price, and run once a week, on Mondays.")),
       h("p", { class: "note", style: { marginTop: "10px" } }, "The taxonomy is maintained in the tasks repository (taxonomy.yaml) and is updated as tasks are added.")));
 }
 

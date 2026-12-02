@@ -1,6 +1,6 @@
 // The taxonomy as a disc: domains on the inner ring, one slot per task on the outer ring.
 // Live tasks come from index.json; tasks in preparation come from coverage-data.js.
-import { CONTROL, DOMAINS, LIVE, PLAN, PLANNED } from "./coverage-data.js";
+import { DOMAINS, LIVE, PLAN, PLANNED } from "./coverage-data.js";
 import { dayLabel, h } from "./util.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -49,7 +49,7 @@ export function coverageGroups(index, plan = true) {
     return known.get(t.id)?.domain ?? (ids.has(own) ? own : null);
   };
   return DOMAINS.map(([id, name, label]) => ({
-    id, name, label, control: id === CONTROL,
+    id, name, label,
     items: [
       ...index.tasks.filter((t) => place(t) === id && (!plan || PLAN.has(t.id)))
         .map((t) => ({ id: t.id, label: known.get(t.id)?.label ?? clip(t.title), title: t.title, since: t.live_since, live: true })),
@@ -95,7 +95,7 @@ export function taxonomyDisc(index) {
     const mine = [];
     g.items.forEach((t, i) => {
       const t0 = a0 + pad + per * i, t1 = t0 + per;
-      const kind = !t.live ? "planned" : g.control ? "control" : "live";
+      const kind = t.live ? "live" : "planned";
       const slot = s("a", { class: `disc-task ${kind}`, href: t.live ? `#/t/${t.id}` : null, tabindex: 0, "aria-label": `${t.title}${t.live ? "" : " (in preparation)"}` },
         s("path", { d: ring(R.taskIn, R.taskOut, t0, t1) }));
       const text = radial(R.label, (t0 + t1) / 2, [t.label], `disc-task-label ${kind}`, true);
@@ -122,6 +122,5 @@ export function taxonomyDisc(index) {
   return h("figure", { class: "disc-figure" }, box,
     h("figcaption", { class: "disc-legend" },
       key("live", "Live"),
-      nPlanned ? key("planned", "In preparation") : null,
-      key("control", "Control: market prices")));
+      nPlanned ? key("planned", "In preparation") : null));
 }

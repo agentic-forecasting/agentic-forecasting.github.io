@@ -1,4 +1,4 @@
-// The taxonomy drawn on the overview page: 11 domains and a control group of market prices.
+// The taxonomy drawn on the overview page: the 12 domains of taxonomy.yaml, one slot per task.
 // Tasks that are live come from index.json; LIVE gives each one its domain and a short label,
 // and PLANNED lists the tasks in preparation, which become live tasks once their Task merges.
 
@@ -15,10 +15,8 @@ export const DOMAINS = [
   ["consumer-retail", "Consumer and retail", ["Consumer", "& retail"]],
   ["digital-media", "Digital and media", ["Digital", "& media"]],
   ["public-services", "Public services", ["Public", "services"]],
-  ["markets", "Financial markets (control)", ["Control:", "markets"]],
+  ["markets", "Financial markets", ["Financial", "markets"]],
 ];
-export const CONTROL = "markets";
-
 // The Tasks of the current plan. Live Tasks not in it (being retired) are left off the disc.
 export const PLAN = new Set([
   "aapl_daily_close",

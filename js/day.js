@@ -57,7 +57,7 @@ function agentRuns(t, day, tz) {
         h("td", { class: "num" }, duration(s.agent_seconds)),
         h("td", { class: "num" }, s.model_calls != null ? fmt.int(s.model_calls) : "—"),
         h("td", { class: "num" }, s.input_tokens ? fmt.compact(s.input_tokens) : "—"),
-        h("td", { class: "num", title: s.cost_usd == null ? "No list price is available for this model" : "Estimated by ALE from list prices" }, fmt.usd(s.cost_usd)),
+        h("td", { class: "num", title: s.cost_usd == null ? "No list price is available for this model" : "Estimated from list prices" }, fmt.usd(s.cost_usd)),
         h("td", { class: "num" }, f.mode === "live" ? String(materials.get(f.system) || 0) : "—"),
         h("td", {}, episode
           ? h("span", { class: "chips" },
@@ -130,7 +130,7 @@ export async function dayPage(app, index, id, date, params) {
             h("div", { class: "card" }, h("div", { class: "card-title" }, `Median forecast (${s.unit}), with its 10–90% interval or, once the actual value is published, its CRPS`), forecastTable(day, forecasts, s.unit))]
           : empty("No forecasts in this mode.")),
       h("section", { class: "section" },
-        sectionHead("agent-runs", "Agent sessions", "Each agent session is an ALE episode. Its full trajectory and records are available in the public results dataset."),
+        sectionHead("agent-runs", "Agent sessions", "Each agent session is an Orbit episode. Its full trajectory and records are available in the public results dataset."),
         h("div", { class: "card" }, agentRuns(t, day, tz))),
       h("section", { class: "section" },
         sectionHead("materials", "Saved sources", "Files that the live agents saved from the web, each with its source URL. Together they form the archive used for the offline replay of this run."),

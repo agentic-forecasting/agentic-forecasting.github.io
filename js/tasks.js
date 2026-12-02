@@ -100,7 +100,7 @@ export function tasksPage(app, index, params) {
       h("div", { class: "tcard-meta" }, h("span", {}, t.unit), h("span", {}, ahead(t.horizons)), h("span", { class: "tcard-region", title: t.region }, t.region)),
       h("div", { class: "tcard-official" }, official(t)
         ? [logo(expertOf(t) || "expert"), h("span", {}, "Official forecast: ", h("strong", {}, t.baseline))]
-        : h("span", { class: "muted" }, t.tradable ? "Market price (control), compared with a no-change forecast" : "No official forecast")),
+        : h("span", { class: "muted" }, t.tradable ? "Market price, compared with a no-change forecast" : "No official forecast")),
       standings(t));
   }
 
@@ -125,7 +125,7 @@ export function tasksPage(app, index, params) {
         leaf ? h("button", { type: "button", class: "chip area-chip", onclick: () => set("area", leaf.domain.id), title: "Show the whole domain" }, `Area: ${leaf.name} ✕`) : null),
       h("div", { class: "chips filter-chips" },
         chip("run", "daily", "Daily"), chip("run", "weekly", "Weekly"), chip("official", "1", "Has an official forecast"),
-        chip("tradable", "true", "Market prices (controls)"), Object.keys(drivers).length ? driver : null));
+        chip("tradable", "true", "Market prices"), Object.keys(drivers).length ? driver : null));
   }
 
   function renderResults() {
@@ -178,7 +178,7 @@ export function tasksPage(app, index, params) {
     h("header", { class: "page-head" },
       h("span", { class: "eyebrow" }, "Tasks"),
       h("h1", {}, "Forecasting tasks"),
-      h("p", { class: "lead" }, `${tasks.length} contextual time series across ${new Set(tasks.map((t) => domainOf(t)?.id)).size} domains of the economy and society: real-world series whose future depends on events beyond their own history. Each is scored against the first value published by its source. ${tasks.filter(official).length} tasks have an official forecast for comparison, and market prices serve as controls.`),
+      h("p", { class: "lead" }, `${tasks.length} contextual time series across ${new Set(tasks.map((t) => domainOf(t)?.id)).size} domains of the economy and society: real-world series whose future depends on events beyond their own history. Each is scored against the first value published by its source. ${tasks.filter(official).length} tasks have an official forecast for comparison.`),
       h("div", { class: "stats" },
         [[tasks.length, "tasks"], [d3.sum(tasks, (t) => t.run_days), "runs"], [tasks.filter(official).length, "with an official forecast"],
           [`${covered.length} / ${leaves.length}`, "areas covered"]]

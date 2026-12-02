@@ -123,10 +123,10 @@ function coverage(index) {
   const groups = coverageGroups(index);
   const tasks = groups.flatMap((g) => g.items);
   const live = tasks.filter((t) => t.live).length, planned = tasks.length - live;
-  const domains = groups.filter((g) => !g.control && g.items.length).length;
+  const domains = groups.filter((g) => g.items.length).length;
   return h("section", { class: "section" },
     sectionHead("coverage", "What we forecast",
-      `${tasks.length} tasks across ${domains} domains of the economy and society, with market prices as a control${planned ? `: ${live} live and ${planned} in preparation` : ""}. Every series is published by an authoritative source, and its forecast matters for real decisions.`,
+      `${tasks.length} tasks across ${domains} domains of the economy and society${planned ? `: ${live} live and ${planned} in preparation` : ""}. Every series is published by an authoritative source, and its forecast matters for real decisions.`,
       h("a", { class: "button", href: "#/tasks" }, "Browse all tasks")),
     taxonomyDisc(index));
 }
@@ -338,7 +338,7 @@ export function overview(app, index) {
     h("section", { class: "section closing" },
       h("div", { class: "card" },
         h("h3", {}, "Open data"),
-        h("p", { class: "secondary" }, "Every forecast, actual value and agent trajectory is public. Each task is a self-contained ALE task with its own data-collection script."),
+        h("p", { class: "secondary" }, "Every forecast, actual value and agent trajectory is public. Each task is a self-contained Orbit task with its own data-collection script."),
         h("div", { class: "cta" },
           h("a", { class: "button primary", href: "#/methods" }, "Read the methods"),
           h("a", { class: "button", href: `https://huggingface.co/datasets/${RESULTS}`, target: "_blank", rel: "noopener" }, "Results dataset ↗")))));

@@ -442,7 +442,7 @@ function filesSection(t) {
   return h("section", { class: "section" },
     sectionHead("files", "Task files"),
     h("div", { class: "card files" },
-      GITHUB ? link(t.links.live_task, "Live task", ": the ALE task that agents run, with its data-collection script") : null,
+      GITHUB ? link(t.links.live_task, "Live task", ": the Orbit task that agents run, with its data-collection script") : null,
       GITHUB ? link(t.links.mock_tasks, "Replay tasks", ": one offline task for each run") : null,
       link(t.links.results, "Run records", ": forecasts, actual values and all agent trajectories")));
 }
