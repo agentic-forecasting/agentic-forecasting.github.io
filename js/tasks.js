@@ -2,7 +2,7 @@
 // the best of each kind of system so far), filtered by domain, run interval and the taxonomy's
 // attributes; below, the taxonomy's coverage, where empty areas are gaps.
 import { sparkline } from "./charts.js";
-import { color, dayLabel, empty, h, logo, redraws, running, sectionHead, segmented, system } from "./util.js";
+import { color, dayLabel, empty, h, logo, rankBadge, redraws, running, sectionHead, segmented, system } from "./util.js";
 
 const leafKey = (domain, leaf) => `${domain}/${leaf}`;
 const official = (t) => Boolean(t.baseline) && !/no-change/i.test(t.baseline);
@@ -47,7 +47,7 @@ function standings(t) {
   const pct = (v) => (v == null ? "—" : `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(0)}%`);
   return h("div", { class: "tcard-board", title: "The best system of each type on live forecasts, compared on the forecasts they have in common. Skill score: the percentage by which the error is lower than that of the seasonal naive baseline (0% matches the baseline)." },
     lines.map(([label, r], i) => h("div", { class: `tcard-row${r.sql === top ? " top" : ""}` },
-      h("span", { class: "n" }, String(i + 1)),
+      h("span", { class: "n" }, rankBadge(i + 1)),
       h("span", { class: "k" }, label),
       logo(r.system),
       h("span", { class: "bar-track" }, r.skill_score > 0
@@ -144,7 +144,7 @@ export function tasksPage(app, index, params) {
     if (state.sort === "domain") {
       const groups = d3.groups([...shown].sort(byDomain), (t) => domainOf(t));
       results.replaceChildren(...groups.map(([d, list]) => h("div", { class: "tgroup" },
-        h("div", { class: "tgroup-head" }, h("h2", {}, d?.name || "Unclassified"),
+        h("div", { class: "tgroup-head" }, h("h2", {}, d ? h("a", { href: `#/d/${d.id}`, title: "View the domain leaderboard" }, d.name) : "Unclassified"),
           h("span", { class: "note" }, `${list.length} task${list.length > 1 ? "s" : ""}${d ? `, covering ${d.leaves.filter((l) => leafCount.get(leafKey(d.id, l.id))).length} of ${d.leaves.length} areas` : ""}`)),
         grid(list))));
     } else {

@@ -336,6 +336,9 @@ table.days td.sys { white-space: nowrap; }
 /* Grouped columns */
 .board tr.group-head th { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding-bottom: 0; border-bottom: 0; }
 .board th.group-start, .board td.group-start { border-left: 1px solid var(--border); padding-left: 12px; }
+/* By task: a domain's combined row heads its tasks */
+.board tr.group-row td { background: var(--surface-2); font-weight: 600; border-top: 1px solid var(--border-strong); }
+.board tr.group-row td .cell-sub { font-weight: 400; }
 .board-lede { font-size: 13.5px; color: var(--ink-2); margin: 2px 0 10px; }
 td.good { color: var(--good); }
 td.bad { color: var(--bad); }
@@ -406,8 +409,10 @@ button.chip[aria-pressed="true"] .count { color: inherit; opacity: 0.7; }
 .tcard-official { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--border); padding-top: 8px; }
 .tcard-official .logo { width: 14px; height: 14px; }
 .tcard-board { display: grid; gap: 4px; }
-.tcard-row { display: grid; grid-template-columns: 10px 66px 14px minmax(0, 1fr) 40px; gap: 7px; align-items: center; font-size: 12px; color: var(--ink-2); }
-.tcard-row .n { color: var(--muted); font-size: 11px; text-align: right; }
+.tcard-row { display: grid; grid-template-columns: 16px 66px 14px minmax(0, 1fr) 40px; gap: 7px; align-items: center; font-size: 12px; color: var(--ink-2); }
+/* the place column is as wide as a medal (1.65em at 0.85 of 11px), so a medal and a plain
+   number share one centre line and neither reaches the label */
+.tcard-row .n { color: var(--muted); font-size: 11px; text-align: center; }
 .tcard-row .logo { width: 13px; height: 13px; }
 .tcard-row .bar-track { height: 6px; }
 .tcard-row .bar-tick { top: -2px; bottom: -2px; }
@@ -964,3 +969,9 @@ a.sys-item:hover strong, .sys-item a:hover { text-decoration: underline; text-de
 
 /* With the Analysis page in the navigation, a phone has no room for the brand's name: it keeps its mark */
 @media (max-width: 480px) { .brand b { display: none; } }
+
+/* Numbered medals remain legible in both themes and do not rely on color alone. */
+.rank-medal { display: inline-flex; align-items: center; justify-content: center; width: 1.65em; height: 1.65em; border-radius: 50%; border: 1px solid; font-size: 0.85em; font-weight: 700; font-variant-numeric: tabular-nums; color: #20262b; vertical-align: middle; box-shadow: inset 0 0 0 2px #ffffff40; }
+.rank-medal.gold { background: #e9bf50; border-color: #ad7d12; }
+.rank-medal.silver { background: #cbd2da; border-color: #83909e; }
+.rank-medal.bronze { background: #d6a074; border-color: #9b6238; }

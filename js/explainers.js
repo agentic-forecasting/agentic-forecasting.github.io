@@ -144,7 +144,7 @@ export function twoWays() {
 /** A run in four steps; the line fills in once it is on screen. */
 export function runDay() {
   const steps = [
-    ["Start", "The latest actual value has been published. Each agent starts in a new sandbox with open internet access and a 90-minute time limit."],
+    ["Start", "The latest actual value has been published. Each agent has a sandbox with open internet access and a 90-minute time limit: fresh agents start anew, continual agents resume their previous sandbox and session."],
     ["Deadline", "Forecasts are due: nine quantiles for each target date. The next issue of the official forecast is kept for comparison."],
     ["Outcome", "When the actual value is published, every forecast is scored against it. Later revisions are ignored."],
     ["Replay", "The run is archived as an offline task, built from the sources the agents saved."],

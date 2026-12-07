@@ -259,6 +259,18 @@ export function rank(rows, key, metrics = METRICS) {
     || order(a.sql ?? Infinity, b.sql ?? Infinity) || system(a.system).label.localeCompare(system(b.system).label));
 }
 
+/** A numbered gold, silver or bronze badge for the first three places; null for any other. */
+export function medal(place) {
+  const metal = ["gold", "silver", "bronze"][place - 1];
+  return metal ? h("span", { class: `rank-medal ${metal}`, "aria-label": `Rank ${place}`, title: `Rank ${place}` }, String(place)) : null;
+}
+
+/** Numbered podium badges follow the displayed ordering, including alternate metrics; a plain
+ * number after the podium, for a column of places. */
+export function rankBadge(place) {
+  return medal(place) ?? String(place);
+}
+
 const pctCell = (v) => (v == null ? "—" : `${v.toFixed(1)}%`);
 const CELLS = {
   skill_score: (r) => skillBar(r.skill_score, r.system), sql: (r) => fmt.ratio(r.sql), win_rate: (r) => pctCell(r.win_rate),
@@ -290,7 +302,7 @@ export function leaderboard(rows, unit, sort, { onSort, onTick, stuck = [], othe
     onclick: () => units.toggle() }, folded ? "More metrics ▸" : "◂ Hide") : null;
   const row = (r) => h("tr", {},
     tick(r.system, true),
-    h("td", { class: "num rank" }, r[m.key] == null ? "—" : String(++place)),
+    h("td", { class: "num rank" }, r[m.key] == null ? "—" : rankBadge(++place)),
     name(r.system),
     columns.map((x) => h("td", { class: cls(x, x.key === sort ? "on" : null) }, CELLS[x.key](r))),
     folded ? h("td", { class: "group-start" }) : null);

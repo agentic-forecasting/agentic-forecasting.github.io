@@ -5,7 +5,7 @@ import { GITHUB, RESULTS } from "./config.js";
 import { load } from "./data.js";
 import { dayPage } from "./day.js";
 import { methods } from "./methods.js";
-import { overview } from "./overview.js";
+import { domainPage, overview } from "./overview.js";
 import { taskPage } from "./task.js";
 import { tasksPage } from "./tasks.js";
 import { h, redraws, setSystems } from "./util.js";
@@ -18,7 +18,7 @@ function renderNav(path) {
     h("a", { href, class: cls, target: cls === "ext" ? "_blank" : null, rel: cls === "ext" ? "noopener" : null, "aria-current": active ? "page" : null }, text);
   nav.replaceChildren(...[
     link("#/", "Overview", path === "/", "home"),
-    link("#/tasks", "Tasks", path === "/tasks" || path.startsWith("/t/")),
+    link("#/tasks", "Tasks", path === "/tasks" || path.startsWith("/t/") || path.startsWith("/d/")),
     link("#/analysis", "Analysis", path === "/analysis"),
     link("#/methods", "Methods", path === "/methods"),
     link(`https://huggingface.co/datasets/${RESULTS}`, "Data", false, "ext"),
@@ -41,8 +41,10 @@ async function route() {
     document.getElementById("generated").textContent =
       `Data updated ${new Date(index.generated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`;
     const day = path.match(/^\/t\/([\w-]+)\/(\d{4}-\d{2}-\d{2})$/);
+    const domain = path.match(/^\/d\/([\w-]+)$/);
     const task = path.match(/^\/t\/([\w-]+)$/);
     if (day) await dayPage(app, index, day[1], day[2], params);
+    else if (domain) await domainPage(app, index, domain[1], params);
     else if (task) await taskPage(app, index, task[1], params);
     else if (path === "/analysis") await analysisPage(app, index, params);
     else if (path === "/methods") methods(app, index);

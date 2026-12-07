@@ -8,11 +8,12 @@ import { fanChart, trendChart } from "./charts.js";
 import { RESULTS } from "./config.js";
 import { load } from "./data.js";
 import { coverageGroups, taxonomyDisc } from "./disc.js";
+import { domainResults } from "./domains.js";
 import { continualLoop, lineup, runDay, twoWays } from "./explainers.js";
 import { acrossTasks, ratioDays } from "./trend.js";
 import {
   bySystem, color, dayLabel, empty, fmt, h, keyLine, KIND_LABEL, kindToggles, leaderboard, OVERALL, parseDay, redraws, sectionHead,
-  segmented, setSystems, system, systemCell,
+  medal, rank, segmented, setSystems, system, systemCell,
 } from "./util.js";
 
 // calendar days from the first live run day of any task to the latest
@@ -138,16 +139,15 @@ function forecasters(index) {
     lineup(index));
 }
 
-/** Systems compared on the tasks they all forecast, each task with equal weight; a second tab
- * shows each task's skill score for the compared agents and the best of the other systems. */
-function board(index, loaded) {
+/** Shared Overall, By domain and By task controls; each task has equal weight. */
+export function leaderboardPanel(index, loaded, params = new URLSearchParams(), scoped = false) {
   const body = h("div", {}, h("div", { class: "card" }, h("p", { class: "note" }, "Loading tasks…")));
   const state = { view: "overall", sort: "skill_score", more: false, selection: null };
   loaded.then((tasks) => {
     setSystems([...index.systems, EXPERT]);
-    // systems seen on at least two tasks (a task's own no-change reference is not)
+    // Overall requires two tasks; a domain may have only one scored task.
     const seen = d3.rollup(tasks.flatMap((t) => Object.keys(t.data.systems)), (v) => v.length, (id) => id);
-    const ids = [...seen].filter(([, n]) => n >= 2).map(([id]) => id).sort(bySystem);
+    const ids = [...seen].filter(([, n]) => n >= (scoped ? 1 : 2)).map(([id]) => id).sort(bySystem);
     // by default the agents still run and the seasonal naive forecast, on every task they share,
     // and each other system still run that forecast all of those tasks
     const defaults = ids.filter((id) => !system(id).stopped && (system(id).kind === "agent" || id === "seasonal-naive"));
@@ -155,8 +155,17 @@ function board(index, loaded) {
     for (const id of ids) {
       if (!defaults.includes(id) && !system(id).stopped && id !== EXPERT.id && overall(tasks, [...defaults, id]).used.length === reach) defaults.push(id);
     }
-    state.selection = [...defaults];
-    const set = (selection) => { state.selection = selection; draw(); };
+    const requested = params.has("systems") ? params.get("systems").split(",").filter((id) => ids.includes(id)) : null;
+    state.selection = requested ?? [...defaults];
+    const set = (selection) => {
+      state.selection = selection;
+      if (scoped) {
+        const query = new URLSearchParams(location.hash.split("?")[1] || "");
+        query.set("systems", selection.join(","));
+        history.replaceState(null, "", `${location.hash.split("?")[0]}?${query}`);
+      }
+      draw();
+    };
     const draw = () => {
       const res = overall(tasks, state.selection);
       const ticked = state.selection;
@@ -171,7 +180,8 @@ function board(index, loaded) {
       const note = res.rows.length
         ? `Based on ${fmt.int(res.pairs)} forecasts that all selected systems made, across ${res.used.length} tasks. Each task has equal weight. `
         : stuck.length ? `The ${ticked.length} selected systems have no task in common. Deselect one of them. ` : null;
-      const table = state.view === "tasks" ? byTask(tasks, res, ticked)
+      const table = state.view === "domains" ? byDomain(index, tasks, res, ticked)
+        : state.view === "tasks" ? byTask(tasks, res, ticked, scoped ? null : index)
         : h("div", {},
           leaderboard(res.rows, "", state.sort, { metrics: OVERALL, onSort: (key) => { state.sort = key; draw(); }, stuck, others: state.more ? others : [],
             onTick: (id) => set(ticked.includes(id) ? ticked.filter((x) => x !== id) : [...ticked, id]) }),
@@ -179,7 +189,7 @@ function board(index, loaded) {
             state.more ? "Hide other systems" : `Show ${others.length} more system${others.length > 1 ? "s" : ""} (they cover fewer tasks)`) : null);
       body.replaceChildren(h("div", { class: "card" },
         h("div", { class: "board-bar" },
-          segmented([["overall", "All tasks"], ["tasks", "By task"]], state.view, (v) => { state.view = v; draw(); }, "Leaderboard view"),
+          segmented((scoped ? [["overall", "Overall"], ["tasks", "By task"]] : [["overall", "Overall"], ["domains", "By domain"], ["tasks", "By task"]]), state.view, (v) => { state.view = v; draw(); }, "Leaderboard view"),
           kindToggles(ids, ticked, set)),
         h("p", { class: "note board-note" }, note,
           changed ? h("button", { type: "button", class: "link-button", onclick: () => set([...defaults]) }, "Reset selection") : null),
@@ -193,33 +203,75 @@ function board(index, loaded) {
     body);
 }
 
-function byTask(tasks, res, ticked) {
-  if (!res.used.length) return empty("No task has forecasts from all selected systems.");
-  const agents = res.rows.map((r) => r.system).filter((id) => system(id).kind === "agent").sort(bySystem);
-  const taskLink = (t) => {
-    const picked = ticked.map((id) => (id === EXPERT.id ? t.expert : id)).filter(Boolean);
-    return `#/t/${t.id}?systems=${picked.map(encodeURIComponent).join(",")}`;
-  };
+// Task and domain summaries share the same table and selection/link behavior.
+export function comparisonTable(entries, selection, label, href) {
+  if (!entries.length) return empty(`No ${label.toLowerCase()} has forecasts from all selected systems.`);
+  const agents = selection.filter((id) => system(id).kind === "agent").sort(bySystem);
+  const pct = (v) => (v == null ? "—" : `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`);
+  const value = (row) => row?.skill_score;
   return h("div", { class: "table-wrap" }, h("table", { class: "board by-task" },
-    h("thead", {}, h("tr", {}, h("th", {}, "Task"),
+    h("thead", {}, h("tr", {}, h("th", {}, label),
       agents.map((id) => h("th", { class: "num sys-head" }, systemCell(id))), h("th", {}, "Best other system"))),
-    h("tbody", {}, res.used.map((u) => {
-      const t = tasks.find((x) => x.id === u.id);
-      const skill = (r) => (r?.sql == null || !u.naiveSql ? null : 100 * (1 - r.sql / u.naiveSql));
-      const ranked = [...u.rows].filter((r) => r.sql != null).sort((a, b) => a.sql - b.sql);
-      const best = ranked[0]?.sql;
+    h("tbody", {}, entries.map((entry) => {
+      const ranked = rank(entry.rows, "skill_score", OVERALL).filter((r) => r.skill_score != null);
+      const best = ranked[0]?.skill_score;
       const other = ranked.find((r) => system(r.system).kind !== "agent");
-      const pct = (v) => (v == null ? "—" : `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`);
-      return h("tr", {},
-        h("td", {}, h("a", { href: taskLink(t) }, t.title), h("span", { class: "cell-sub" }, `${u.n} forecasts`)),
+      // a medal before a score in the row's top three; a plain place number beside a score
+      // reads as part of it ("4 87.2%"), so lower places show the score alone
+      const cell = (row) => {
+        const badge = row?.skill_score != null ? medal(ranked.indexOf(row) + 1) : null;
+        return badge ? [badge, " ", pct(value(row))] : pct(value(row));
+      };
+      return h("tr", { class: entry.group ? "group-row" : null },
+        h("td", {}, h("a", { href: entry.href ?? href(entry) }, entry.title), h("span", { class: "cell-sub" }, entry.note)),
         agents.map((id) => {
-          const r = u.rows.find((x) => x.system === id);
-          return h("td", { class: `num${r && r.sql === best ? " best" : ""}` }, pct(skill(r)));
+          const row = entry.rows.find((r) => r.system === id);
+          return h("td", { class: `num${row?.skill_score != null && row.skill_score === best ? " best" : ""}` }, cell(row));
         }),
-        h("td", { class: "nowrap" }, other ? [h(other.sql === best ? "strong" : "span", {}, pct(skill(other))), " ",
+        h("td", { class: "nowrap" }, other ? [h(other.skill_score === best ? "strong" : "span", {}, cell(other)), " ",
           systemCell(other.system)] : "—"));
     }))),
-  h("p", { class: "note", style: { marginTop: "8px" } }, "Skill score by task. The best score for each task is in bold. Opening a task keeps the same systems selected."));
+  h("p", { class: "note", style: { marginTop: "8px" } }, `Skill score by ${label.toLowerCase()}.${entries.some((e) => e.group) ? " Each domain row combines its tasks with equal weight, as Overall does." : ""} The best score in each row is in bold, and medals mark the row's top three of all selected systems. Opening a ${label.toLowerCase()} keeps the same systems selected.`));
+}
+
+/** One row per task; with `index`, the tasks are grouped by domain under a row that combines them. */
+export function byTask(tasks, res, ticked, index = null) {
+  const taskEntry = (u) => ({ ...u, title: tasks.find((t) => t.id === u.id).title, note: `${u.n} forecasts`, rows: u.rows });
+  const link = (entry) => {
+    const t = tasks.find((x) => x.id === entry.id);
+    const picked = ticked.map((id) => id === EXPERT.id ? t.expert : id).filter(Boolean);
+    return `#/t/${t.id}?systems=${picked.map(encodeURIComponent).join(",")}`;
+  };
+  if (!index) return comparisonTable(res.used.map(taskEntry), ticked, "Task", link);
+  const shared = new Set(res.used.map((t) => t.id));
+  const domains = domainResults(index, tasks.filter((t) => shared.has(t.id)), ticked);
+  const entries = domains.flatMap((d) => [
+    { ...d, group: true, href: `#/d/${d.id}?systems=${ticked.map(encodeURIComponent).join(",")}` },
+    ...d.used.map((u) => taskEntry(res.used.find((r) => r.id === u.id) ?? u)).sort((a, b) => a.title.localeCompare(b.title)),
+  ]);
+  return comparisonTable(entries, ticked, "Task", link);
+}
+
+export function byDomain(index, tasks, res, ticked) {
+  const shared = new Set(res.used.map((t) => t.id));
+  const entries = domainResults(index, tasks.filter((t) => shared.has(t.id)), ticked);
+  return comparisonTable(entries, ticked, "Domain", (entry) =>
+    `#/d/${entry.id}?systems=${ticked.map(encodeURIComponent).join(",")}`);
+}
+
+/** The same aggregate scorer and controls as Overall, restricted to one domain. */
+export async function domainPage(app, index, id, params) {
+  const domain = coverageGroups(index, false).find((d) => d.id === id);
+  if (!domain) { app.replaceChildren(empty("Unknown domain.")); return; }
+  const ids = new Set(domain.items.filter((t) => t.live).map((t) => t.id));
+  const scopedIndex = { ...index, tasks: index.tasks.filter((t) => ids.has(t.id)) };
+  const loaded = liveTasks(scopedIndex);
+  app.replaceChildren(
+    h("header", { class: "page-head" }, h("span", { class: "eyebrow" }, "Domain"), h("h1", {}, domain.name),
+      h("p", { class: "lead" }, "Results aggregated across the domain’s tasks, with equal weight per task. Comparisons use only forecasts shared by the selected systems."),
+      h("a", { href: "#/?at=leaderboard" }, "Back to the leaderboard")),
+    leaderboardPanel(scopedIndex, loaded, params, true));
+  await loaded;
 }
 
 function why() {
@@ -323,7 +375,7 @@ export function overview(app, index) {
     asks(),
     coverage(index),
     forecasters(index),
-    board(index, loaded),
+    leaderboardPanel(index, loaded),
     why(),
     live(),
     continualSection(index, loaded),
