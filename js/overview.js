@@ -122,11 +122,10 @@ function asks() {
 function coverage(index) {
   const groups = coverageGroups(index);
   const tasks = groups.flatMap((g) => g.items);
-  const live = tasks.filter((t) => t.live).length, planned = tasks.length - live;
   const domains = groups.filter((g) => g.items.length).length;
   return h("section", { class: "section" },
     sectionHead("coverage", "What we forecast",
-      `${tasks.length} tasks across ${domains} domains of the economy and society${planned ? `: ${live} live and ${planned} in preparation` : ""}. Every series is published by an authoritative source, and its forecast matters for real decisions.`,
+      `${tasks.length} tasks across ${domains} domains of the economy and society. Every series is published by an authoritative source, and its forecast matters for real decisions.`,
       h("a", { class: "button", href: "#/tasks" }, "Browse all tasks")),
     taxonomyDisc(index));
 }

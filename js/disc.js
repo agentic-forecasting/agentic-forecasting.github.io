@@ -36,8 +36,8 @@ function radial(r, a, lines, cls, outward) {
 
 const clip = (text, n = 24) => (text.length > n ? `${text.slice(0, n - 1).trimEnd()}…` : text);
 
-/** Every domain with its tasks: live tasks first, then the tasks in preparation. With `plan`, live
- * tasks that the current plan retires are left out. */
+/** Every domain with its tasks: tasks with results first, then those whose first run is still to
+ * come. With `plan`, tasks that the current plan retires are left out. */
 export function coverageGroups(index, plan = true) {
   const known = new Map([...LIVE, ...PLANNED].map(([id, domain, label, title]) => [id, { domain, label, title: title || label }]));
   const ids = new Set(DOMAINS.map(([id]) => id));
@@ -63,14 +63,13 @@ export function coverageGroups(index, plan = true) {
 export function taxonomyDisc(index) {
   const groups = coverageGroups(index);
   const all = groups.flatMap((g) => g.items);
-  const nLive = all.filter((t) => t.live).length, nPlanned = all.length - nLive;
   const linked = new Set(index.taxonomy?.version >= 2 ? index.taxonomy.domains.map((d) => d.id) : []);
 
   const center = h("div", { class: "disc-center", "aria-hidden": "true" });
   const idle = () => center.replaceChildren(
     h("div", { class: "disc-big" }, String(all.length)),
     h("div", { class: "disc-line" }, "tasks"),
-    h("div", { class: "disc-sub" }, nPlanned ? `${nLive} live · ${nPlanned} in preparation` : "all live"));
+    h("div", { class: "disc-sub" }, `in ${groups.length} domains`));
   const box = h("div", { class: "disc" });
   const clear = () => { box.classList.remove("dim"); box.querySelectorAll(".hl").forEach((el) => el.classList.remove("hl")); idle(); };
   const light = (...els) => { clear(); box.classList.add("dim"); els.forEach((el) => el.classList.add("hl")); };
@@ -85,7 +84,6 @@ export function taxonomyDisc(index) {
   let a = GAP / 2;
   groups.forEach((g, gi) => {
     const a0 = a, a1 = a + per * weights[gi], pad = ((weights[gi] - g.items.length) / 2) * per;
-    const live = g.items.filter((t) => t.live).length, planned = g.items.length - live;
     const segment = s("a", { class: "disc-domain", href: linked.has(g.id) ? `#/tasks?area=${g.id}` : null, tabindex: 0, "aria-label": g.name },
       s("path", { d: ring(R.domainIn, R.domainOut, a0, a1) }));
     const arcLength = ((a1 - a0) * Math.PI / 180) * ((R.domainIn + R.domainOut) / 2);
@@ -95,15 +93,15 @@ export function taxonomyDisc(index) {
     const mine = [];
     g.items.forEach((t, i) => {
       const t0 = a0 + pad + per * i, t1 = t0 + per;
-      const kind = t.live ? "live" : "planned";
-      const slot = s("a", { class: `disc-task ${kind}`, href: t.live ? `#/t/${t.id}` : null, tabindex: 0, "aria-label": `${t.title}${t.live ? "" : " (in preparation)"}` },
+      const kind = "live"; // every task in the plan is ready; one without results yet has no page
+      const slot = s("a", { class: `disc-task ${kind}`, href: t.live ? `#/t/${t.id}` : null, tabindex: 0, "aria-label": t.title },
         s("path", { d: ring(R.taskIn, R.taskOut, t0, t1) }));
       const text = radial(R.label, (t0 + t1) / 2, [t.label], `disc-task-label ${kind}`, true);
       hover(slot, () => {
         light(slot, text, segment);
         center.replaceChildren(
           h("div", { class: "disc-title" }, t.title),
-          h("div", { class: "disc-sub" }, t.live ? (t.since ? `Live since ${dayLabel(t.since)}` : "Live") : "In preparation"));
+          h("div", { class: "disc-sub" }, t.live && t.since ? `Live since ${dayLabel(t.since)}` : "Ready"));
       });
       slots.append(slot); labels.append(text); mine.push(slot, text);
     });
@@ -111,16 +109,14 @@ export function taxonomyDisc(index) {
       light(segment, ...mine);
       center.replaceChildren(
         h("div", { class: "disc-title" }, g.name),
-        h("div", { class: "disc-sub" }, [live ? `${live} live` : null, planned ? `${planned} in preparation` : null].filter(Boolean).join(" · ")));
+        h("div", { class: "disc-sub" }, `${g.items.length} ${g.items.length === 1 ? "task" : "tasks"}`));
     });
     a = a1 + GAP;
   });
 
   idle();
   box.append(s("svg", { viewBox: "-420 -420 840 840", role: "group", "aria-label": "Forecasting tasks by domain" }, domains, slots, labels), center);
-  const key = (cls, text) => h("span", {}, h("i", { class: `disc-key ${cls}` }), text);
   return h("figure", { class: "disc-figure" }, box,
     h("figcaption", { class: "disc-legend" },
-      key("live", "Live"),
-      nPlanned ? key("planned", "In preparation") : null));
+      h("span", {}, "Hover a task for its name; click a domain to list its tasks")));
 }

@@ -1,6 +1,6 @@
 // The taxonomy drawn on the overview page: the 12 domains of taxonomy.yaml, one slot per task.
 // Tasks that are live come from index.json; LIVE gives each one its domain and a short label,
-// and PLANNED lists the tasks in preparation, which become live tasks once their Task merges.
+// and PLANNED lists the tasks whose first run is still to come; they appear in index.json once they have run.
 
 // [id, name, label on the ring]
 export const DOMAINS = [
