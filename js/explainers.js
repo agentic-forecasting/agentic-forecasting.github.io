@@ -344,7 +344,7 @@ export function lineup(index) {
         h("div", { class: "lu-who" }, h("span", {}, brandIcon("stat", "statistical"), `${stats.length} classical models`)),
         h("span", { class: "note" }, stats.map(short).join(", "))),
       column("tsfm", "Time-series foundation models", [h("b", {}, "The history and covariates selected by a person,"), " such as weather forecasts."], names(TSFMS, "tsfm")),
-      column("fa", "Forecasting agents", [h("b", {}, "The same data, with forecasting tools built in."), " These agents are designed specifically for forecasting."],
+      column("fa", "Forecasting agents", [h("b", {}, "The same data, plus text a scout finds on the web."), " These agents are built for forecasting. A separate agent looks up events on the dates to forecast and writes them for the agents that read text."],
         runs(FORECASTING_AGENTS.map(([id, name, maker]) => [id, name, `${maker}, run with GPT-6.2 Sol`]))),
       column("focus", "General-purpose AI agents", [h("b", {}, "Only the question."), " They find the data and context themselves, and build their own method with code, statistical models or foundation models."],
         runs(agentGroups().map(([agent, models]) => [models[0][0], agent, models.map(([, model]) => model).join(", ")])))),

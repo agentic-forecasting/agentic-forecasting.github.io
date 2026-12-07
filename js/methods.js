@@ -9,14 +9,47 @@ import { AGENTS, FORECASTING_AGENTS, TSFMS } from "./lineup-data.js";
 import { KIND_GROUP, brandIcon, bySystem, h, logo, md, more, sectionHead, tex } from "./util.js";
 
 const KIND_TEXT = {
-  agent: "General-purpose AI agents, such as Codex and Claude Code, that were not built for forecasting. They run unmodified in an Orbit sandbox with a shell and open internet access. Each agent receives only the task instruction and the run date, and must find everything else itself, including the history of the series. Agents built specifically for forecasting will be added as a separate group.",
-  forecasting: "Agents built for forecasting. They run on the host on the curated input $X_d$, without internet access, and use the same language model as Codex with GPT-6.2 Sol, so that they differ from the general-purpose agents in their design, not in their model.",
+  agent: "General-purpose AI agents, such as Codex and Claude Code, that were not built for forecasting. They run unmodified in an Orbit sandbox with a shell and open internet access. Each agent receives only the task instruction and the run date, and must find everything else itself, including the history of the series. Agents built specifically for forecasting are a separate group, below.",
   tsfm: "Time-series foundation models (TSFMs), used zero-shot. Each receives the curated input $X_d$: the history of the series and covariates selected by the task author. Toto 2.0 and FlowState, which do not take covariates, receive only the history. They show what a strong model achieves with inputs chosen by a person and no search. A history-only variant shows how much the covariates add.",
+  fagent: "Published AI agents built for forecasting: MoiraiAgent, TimeClaw and TimeCopilot. Each runs GPT-6.2 Sol at high reasoning effort, the model of Codex with GPT-6.2 Sol, so that they differ from the general-purpose agents in their design, not in their model. They run on the curated input $X_d$, with no internet access; none of them takes covariates as data, so the covariates are written out as text. MoiraiAgent and TimeClaw also take text about the world, and receive what the Context Scout found for the run: a Codex agent running GPT-6.2 Sol in a sandbox with open internet access, which before the deadline looks for events and conditions on the dates to forecast, such as releases, outages, holidays and weather warnings, and writes them in the form and length each system accepts. The scout never forecasts, and leaves out every forecast of the target, the official one included.",
   graph: "Graph neural networks, trained from scratch on every run on the curated input $X_d$. They need a target made of several related series, the nodes of the graph, each with its own history; so far only the ERCOT peak load has them, the loads of its eight weather zones.",
   expert: "The forecast of the same series published by an official agency or by experts. We use the first issue published after the deadline, which no agent can see; earlier issues are public. Each task has its own official forecast, described on the task's page:",
   statistical: "Classical models from the StatsForecast library, fitted only to the history of the series in $X_d$, with no covariates and no internet access. Their quantiles are the bounds of each model's prediction intervals (for simple exponential smoothing, conformal intervals based on its errors on the most recent part of the history). They show how accurate a forecast can be with the history alone.",
   reference: "Simple baselines used as points of comparison. The skill score compares every forecaster with the seasonal naive forecast on the same forecasts, so the seasonal naive forecast itself scores 0%. Tasks that forecast a market price also include a no-change forecast: the latest price.",
 };
+
+// Systems whose card also shows, step by step, how a run works; such a card spans the grid's
+// width, comes last in it, and shows before the system's first run.
+const DETAILS = {
+  "chronos-3-context": { kind: "tsfm", label: "Chronos-3 · covariates + context", steps: [
+    ["Context Scout", "After the curated input is built, a Codex agent running GPT-6.2 Sol with open internet access looks up what is known about the dates to forecast. Before the deadline, it writes two short English texts: what the series measures and what was unusual in its recent history, and the events known for the dates to forecast, each with its date, direction and size. It never forecasts, and it leaves out every forecast of the target, the official one included."],
+    ["Translation", "Chronos-3's own translator, Claude Opus 5.5 as Amazon evaluated it, rewrites the two texts into statements of the fixed forms the model was trained on, each placed on the days it concerns: a one-day spike, a jump, a lasting change of level, a trend, a change in volatility, a seasonal cycle, a floor or a ceiling, or a value the series reaches. It may add public holidays it knows of. Anything it cannot express in these forms is left out."],
+    ["Forecast", "Chronos-3 reads the statements together with the history and the covariates, and forecasts the nine quantiles of every target date. The statements of each run are kept with its forecast."],
+    ["Comparison", "Chronos-3 · covariates receives the same input without the texts, so the difference between the two shows what the context adds. A run in which the scout produced no valid texts has no forecast from this variant."],
+  ] },
+  "moirai-agent-gpt-6.2-sol": { kind: "fagent", label: "MoiraiAgent · GPT-6.2 Sol", steps: [
+    ["Context Scout", "After the curated input is built, a Codex agent running GPT-6.2 Sol with open internet access looks up what is known about the dates to forecast. Before the deadline, it writes one English text of at most 400 words for MoiraiAgent: the events known for those dates, unusual days in the recent history that will not repeat, and anything else that makes the recent history a poor guide. It never forecasts, and it leaves out every forecast of the target, the official one included."],
+    ["Input", "MoiraiAgent receives the whole history of the series, a plot of it, and one text: what the series measures, a table of the covariates selected by the task author for the last 28 observed dates and the dates to forecast, and the scout's text. It has no internet access."],
+    ["Agent", "Its LLM, GPT-6.2 Sol at high reasoning effort, can call two tools before it answers: Chronos-2, which forecasts from the history, and a Python sandbox. It answers with one value per target date. A short answer is padded with its last value, as in MoiraiAgent's own evaluation."],
+    ["Quantiles", "MoiraiAgent gives one value per date. Its Chronos-2 tool forecasts the nine quantiles from the history alone, and they are shifted so that their median is MoiraiAgent's value, as MoiraiAgent's own GIFT-Eval agent does."],
+  ] },
+  "timeclaw-gpt-6.2-sol": { kind: "fagent", label: "TimeClaw · GPT-6.2 Sol", steps: [
+    ["Context Scout", "After the curated input is built, a Codex agent running GPT-6.2 Sol with open internet access looks up what is known about the dates to forecast. Before the deadline, it writes two English texts in the Context-is-Key format that TimeClaw was built on: a scenario of at most 200 words, the events known for those dates and recent days that will not repeat, and constraints of at most 40 words, the hard bounds on the target that an authoritative source states. It never forecasts, and it leaves out every forecast of the target, the official one included."],
+    ["Input", "TimeClaw receives one Context-is-Key record: the whole history of the series, a background that says what the series measures and gives a table of the covariates selected by the task author for the last 28 observed dates and the dates to forecast, and the scout's scenario and constraints. It has no internet access, and it runs without its memory of earlier tasks."],
+    ["Agent", "Its LLM, GPT-6.2 Sol at high reasoning effort, inspects the history with TimeClaw's statistical tools: summary statistics, autocorrelation, periodicity, peaks and an ARIMA fit."],
+    ["Quantiles", "The LLM writes the nine quantiles of every target date itself."],
+  ] },
+  "timecopilot-gpt-6.2-sol": { kind: "fagent", label: "TimeCopilot · GPT-6.2 Sol", steps: [
+    ["Input", "TimeCopilot receives the whole history of the series and nothing else. It has no input for covariates or text, so it gets nothing from the Context Scout, and it has no internet access."],
+    ["Agent", "Its LLM, GPT-6.2 Sol at high reasoning effort, computes features of the series, compares TimeCopilot's default models by cross-validation on the history (eleven statistical models, such as AutoARIMA, AutoETS, AutoCES and Theta, and Prophet), picks one and explains its choice."],
+    ["Forecast", "The chosen model forecasts every target date."],
+    ["Quantiles", "The nine quantiles are the chosen model's own, computed by TimeCopilot's forecaster for the run's levels, with no further LLM call."],
+  ] },
+};
+const detail = (steps) => h("div", { class: "sys-detail" },
+  h("p", { class: "small" }, h("strong", {}, "How a run works")),
+  h("ol", { class: "sys-steps" }, steps.map(([title, text], i) =>
+    h("li", {}, h("span", { class: "step-n" }, String(i + 1)), h("strong", {}, title), h("p", {}, text)))));
 
 const def = (...pairs) => h("dl", { class: "def" }, pairs.flatMap(([term, text]) => [h("dt", {}, md(term)), h("dd", {}, ...[text].flat().map((t) => (typeof t === "string" ? md(t) : t)))]));
 
@@ -165,14 +198,16 @@ function continual(index) {
 
 /** One card per configuration, each the target of its name's link on the leaderboards. A
  * continual agent links to its fresh agent's card. */
-function systems(index) {
-  // still run first; the seasonal naive reference before the tasks' own no-change references
+export function systems(index) {
+  // still run first, a card with steps last; the seasonal naive reference before the tasks' own
+  // no-change references
   const of = (kind) => index.systems.filter((s) => s.kind === kind && !/-continual$/.test(s.id))
     .sort((a, b) => Boolean(a.stopped) - Boolean(b.stopped) || (b.id === "seasonal-naive") - (a.id === "seasonal-naive") || bySystem(a.id, b.id));
   const head = (kind, title = KIND_GROUP[kind], ...extra) => h("div", { class: "kind-head", id: `kind-${kind}` }, h("h3", {}, title),
     h("p", { class: "secondary small" }, md(KIND_TEXT[kind]), ...extra));
-  const card = (s) => h("div", { class: `card sys-card${s.stopped ? " stopped" : ""}`, id: `sys-${s.id}` },
-    h("div", { class: "sys-card-head" }, brandIcon(s.id, s.kind), h("strong", {}, s.label)), h("p", { class: "small secondary" }, s.description));
+  const card = (s) => h("div", { class: `card sys-card${s.stopped ? " stopped" : ""}${DETAILS[s.id] ? " wide" : ""}`, id: `sys-${s.id}` },
+    h("div", { class: "sys-card-head" }, brandIcon(s.id, s.kind), h("strong", {}, s.label)), h("p", { class: "small secondary" }, s.description),
+    ...(DETAILS[s.id] ? [detail(DETAILS[s.id].steps)] : []));
   const item = (s, text, href) => h("div", { class: `sys-item${s.stopped ? " stopped" : ""}`, id: `sys-${s.id}`, title: s.description },
     logo(s.id), h("strong", {}, s.label), href ? h("a", { href }, text) : h("span", { class: "secondary" }, text));
   // the kind's text says how every statistical model is fitted; each item keeps only its own
@@ -195,15 +230,20 @@ function systems(index) {
     ...of("agent").filter((s) => !planned.has(s.id)).map(card),
   ];
   const tsfmSeen = new Set(of("tsfm").map((s) => s.id));
+  const fagentSeen = new Set(of("fagent").map((s) => s.id));
   return h("section", { class: "section" },
     sectionHead("systems", "What we compare", "Every forecaster in the benchmark and how it is set up, from agents that find their own information to models that see only the history. Each keeps the same color in the charts and tables."),
     head("agent", undefined, " Each agent also runs as a continual agent (see Continual agents), which differs only in how a run starts."),
     h("div", { class: "sys-grid" }, agentCards),
-    head("forecasting", "Forecasting agents"),
-    h("div", { class: "sys-grid" }, FORECASTING_AGENTS.map(([id, name, maker, about]) => card({ id, kind: "agent", label: name, description: about }))),
+    head("fagent"),
+    h("div", { class: "sys-grid" }, [...of("fagent").map(card),
+      ...FORECASTING_AGENTS.filter(([id]) => !fagentSeen.has(id)).map(([id, name, , about]) => card({ id, kind: "fagent", label: DETAILS[id]?.label || name, description: `${about} Its forecasts appear here once it has run.` }))]),
     head("tsfm"),
-    h("div", { class: "sys-grid" }, [...of("tsfm").map(card),
-      ...TSFMS.filter(([id]) => !tsfmSeen.has(id)).map(([id, name]) => card({ id, kind: "tsfm", label: name, description: "Its forecasts appear here once it has run." }))]),
+    h("div", { class: "sys-grid" }, [...of("tsfm"),
+      ...TSFMS.filter(([id]) => !tsfmSeen.has(id)).map(([id, label]) => ({ id, label })),
+      ...Object.entries(DETAILS).filter(([id, d]) => d.kind === "tsfm" && !tsfmSeen.has(id)).map(([id, d]) => ({ id, label: d.label }))]
+      .map((s) => (s.kind ? s : { ...s, kind: "tsfm", description: "Its forecasts appear here once it has run." }))
+      .sort((a, b) => Boolean(DETAILS[a.id]) - Boolean(DETAILS[b.id])).map(card)),
     ...(of("graph").length ? [head("graph"), h("div", { class: "sys-grid" }, of("graph").map(card))] : []),
     head("expert"),
     h("div", { class: "card item-list" }, experts.map((t) => h("a", { class: "sys-item", href: `#/t/${t.id}?at=inputs` },

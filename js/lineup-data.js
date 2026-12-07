@@ -20,10 +20,12 @@ export const AGENTS = [
 
 // [system id, name, developer, what it does]
 export const FORECASTING_AGENTS = [
-  ["moiraiagent", "MoiraiAgent", "Salesforce AI Research",
-    "Salesforce's context-aware forecasting agent (the public research version). It reads the history of the series and the task's covariates as text, can call Chronos-2 and a Python sandbox as tools, and writes the forecast."],
-  ["timecopilot", "TimeCopilot", "TimeCopilot",
-    "An open-source forecasting agent that compares statistical models and foundation models on the history of the series by cross-validation, picks one, and explains its choice. The quantiles come from the chosen model."],
+  ["moirai-agent-gpt-6.2-sol", "MoiraiAgent", "Salesforce AI Research",
+    "Salesforce's context-aware forecasting agent (the public research version). It reads the history of the series, the task's covariates as text and what the Context Scout found, can call Chronos-2 and a Python sandbox as tools, and writes the forecast."],
+  ["timeclaw-gpt-6.2-sol", "TimeClaw", "University of Illinois",
+    "A forecasting agent that inspects the history with statistical tools and writes the quantiles itself, from the history, the covariates as text and what the Context Scout found, in the Context-is-Key format."],
+  ["timecopilot-gpt-6.2-sol", "TimeCopilot", "TimeCopilot",
+    "An open-source forecasting agent that compares statistical models on the history of the series by cross-validation, picks one, and explains its choice. The quantiles come from the chosen model. It takes no text, so it gets nothing from the Context Scout."],
 ];
 
 // [system id, name]

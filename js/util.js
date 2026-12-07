@@ -104,11 +104,11 @@ export const color = (id) => {
 };
 export const running = (r) => !system(r.system).stopped;
 
-export const KINDS = ["agent", "tsfm", "graph", "expert", "statistical", "reference"];
-export const KIND_GROUP = { agent: "AI agents", expert: "Official forecast", tsfm: "Foundation models", graph: "Graph models", statistical: "Statistical models", reference: "Naive baselines" };
-export const KIND_LABEL = { agent: "AI agent", expert: "Official forecast", tsfm: "Foundation model", graph: "Graph model", statistical: "Statistical model", reference: "Naive baseline" };
+export const KINDS = ["agent", "fagent", "tsfm", "graph", "expert", "statistical", "reference"];
+export const KIND_GROUP = { agent: "AI agents", fagent: "Forecasting agents", expert: "Official forecast", tsfm: "Foundation models", graph: "Graph models", statistical: "Statistical models", reference: "Naive baselines" };
+export const KIND_LABEL = { agent: "AI agent", fagent: "Forecasting agent", expert: "Official forecast", tsfm: "Foundation model", graph: "Graph model", statistical: "Statistical model", reference: "Naive baseline" };
 // each kind as it reads inside a sentence
-const KIND_NOUN = { agent: "AI agents", expert: "the official forecast", tsfm: "foundation models", graph: "graph models", statistical: "statistical models", reference: "naive baselines" };
+const KIND_NOUN = { agent: "AI agents", fagent: "forecasting agents", expert: "the official forecast", tsfm: "foundation models", graph: "graph models", statistical: "statistical models", reference: "naive baselines" };
 export const bySystem = (a, b) =>
   KINDS.indexOf(system(a).kind) - KINDS.indexOf(system(b).kind) || system(a).label.localeCompare(system(b).label);
 
@@ -119,6 +119,7 @@ export const keyLine = (id) => h("span", { class: "key-line", style: { backgroun
 const ORGS = [
   [/^claude-code-/, "anthropic", "Anthropic"],
   [/^codex-cli-/, "openai", "OpenAI"],
+  [/^(moirai-agent|timeclaw|timecopilot)-gpt-/, "openai", "OpenAI"],
   [/deepseek/, "deepseek", "DeepSeek"],
   [/^chronos-/, "aws", "Amazon"],
   [/^timesfm-/, "google", "Google"],
