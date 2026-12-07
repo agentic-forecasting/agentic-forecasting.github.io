@@ -158,6 +158,16 @@ main.wrap { padding-top: 40px; padding-bottom: 72px; min-height: 70vh; }
 /* attributions that model licences require on every page (ci-proto Code and Model Licence,
    section 10; Chakra Non-Commercial Model License, 5.1) */
 .footer .credits { flex-basis: 100%; font-size: 12px; }
+.footer-links { display: flex; gap: 16px; }
+.footer-links a { color: var(--ink-2); }
+
+/* Team */
+.team-group + .team-group { margin-top: 28px; }
+.team-role { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; font-family: var(--font); }
+.team-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.team-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-1); }
+.team-initials { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--accent-wash); color: var(--accent); font-weight: 600; font-size: 14px; }
+.team-name { font-size: 15px; font-weight: 600; }
 .loading, .error { padding: 60px 0; color: var(--muted); }
 .error { color: var(--bad); }
 

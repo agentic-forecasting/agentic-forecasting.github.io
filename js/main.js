@@ -1,10 +1,11 @@
-// Hash router: #/ overview, #/tasks, #/t/<task> a task, #/t/<task>/<date> a run day, #/analysis,
-// #/methods.
+// Hash router: #/ overview, #/tasks, #/t/<task> a task, #/t/<task>/<date> a run day, #/d/<domain>,
+// #/methods, #/team, and #/analysis (linked from the footer only).
 import { analysisPage } from "./analysis.js";
 import { GITHUB, RESULTS } from "./config.js";
 import { load } from "./data.js";
 import { dayPage } from "./day.js";
 import { methods } from "./methods.js";
+import { teamPage } from "./team.js";
 import { domainPage, overview } from "./overview.js";
 import { taskPage } from "./task.js";
 import { tasksPage } from "./tasks.js";
@@ -19,8 +20,8 @@ function renderNav(path) {
   nav.replaceChildren(...[
     link("#/", "Overview", path === "/", "home"),
     link("#/tasks", "Tasks", path === "/tasks" || path.startsWith("/t/") || path.startsWith("/d/")),
-    link("#/analysis", "Analysis", path === "/analysis"),
     link("#/methods", "Methods", path === "/methods"),
+    link("#/team", "Team", path === "/team"),
     link(`https://huggingface.co/datasets/${RESULTS}`, "Data", false, "ext"),
     GITHUB ? link(GITHUB, "Tasks repo", false, "ext") : null,
   ].filter(Boolean));  // replaceChildren would show a null as text
@@ -48,6 +49,7 @@ async function route() {
     else if (task) await taskPage(app, index, task[1], params);
     else if (path === "/analysis") await analysisPage(app, index, params);
     else if (path === "/methods") methods(app, index);
+    else if (path === "/team") teamPage(app);
     else if (path === "/tasks") tasksPage(app, index, params);
     else overview(app, index);
     redraws.forEach((draw) => draw());
