@@ -150,12 +150,26 @@ const BRANDS = [
   [/^timestral-/, "mistral-color", true, null, "Mistral AI"],
   [/^toto-/, "datadog", false, "#632CA6", "Datadog"],
   [/^flowstate-/, "ibm", false, "#0F62FE", "IBM"],
+  // makers with no mark in an icon package: their own avatar on Hugging Face (GitHub for
+  // TimeCopilot), loaded from there so that git keeps holding text only
+  [/^t0-/, "https://cdn-avatars.huggingface.co/v1/production/uploads/625532b14f5d4ddfc7127b8b/xsAgxKqB2HNB-jbJgtar5.png", true, null, "The Forecasting Company"],
+  [/^tirex-/, "https://cdn-avatars.huggingface.co/v1/production/uploads/66f678966b0e782fa33ddc48/WzsXXOLDIUtJFRfBqPA5_.png", true, null, "NXAI"],
+  [/^simons-/, "https://cdn-avatars.huggingface.co/v1/production/uploads/63e8882e4577a86987ad91c2/tCn3y-aJJgdGIO4XZ4USb.png", true, null, "Abel AI"],
+  [/^ci-proto/, "https://cdn-avatars.huggingface.co/v1/production/uploads/66b60e1071fdc534d83501a4/vtxortTLaAS2sCTj5azbU.jpeg", true, null, "Continuous Intelligence"],
+  [/^timeh2o-/, "https://cdn-avatars.huggingface.co/v1/production/uploads/1673570796144-63c0a91f7f52541dfc7c831b.png", true, null, "H2O.ai"],
+  [/^chakrats-/, "https://cdn-avatars.huggingface.co/v1/production/uploads/6a890c93ff5bf6a4e1a15841/zsab20FsdwmVdOmUmsu9_.png", true, null, "YHat Labs"],
+  [/^moirai-agent/, "https://cdn-avatars.huggingface.co/v1/production/uploads/1602756670970-noauth.jpeg", true, null, "Salesforce AI Research"],
+  [/^timecopilot/, "https://avatars.githubusercontent.com/u/243436194?v=4", true, null, "TimeCopilot"],
+  [/^timeclaw/, "https://avatars.githubusercontent.com/u/188271020?v=4", true, null, "iDEA-iSAIL Lab, University of Illinois"],
 ];
 /** A system's brand mark in its own colors; a kind glyph in the text color when there is none. */
 export function brandIcon(id, kind = system(id).kind) {
   const hit = BRANDS.find(([pattern]) => pattern.test(id));
   // a colored mark drawn in black (Kimi) is inverted in the dark theme (styles.css)
-  if (hit?.[2]) return h("img", { class: `logo brand${hit[3] === "invert-dark" ? " invert-dark" : ""}`, src: `img/logos/${hit[1]}.svg`, alt: "", title: hit[4] });
+  if (hit?.[2]) {
+    const remote = hit[1].startsWith("https://");
+    return h("img", { class: `logo brand${remote ? " avatar" : ""}${hit[3] === "invert-dark" ? " invert-dark" : ""}`, src: remote ? hit[1] : `img/logos/${hit[1]}.svg`, alt: "", title: hit[4], loading: "lazy", referrerpolicy: "no-referrer" });
+  }
   const [file, name] = hit ? [hit[1], hit[4]] : GLYPHS[kind] || GLYPHS.tsfm;
   const mask = `url(img/logos/${file}.svg)`;
   return h("span", { class: "logo", "aria-hidden": "true", title: name, style: { background: hit?.[3] || "var(--ink-2)", maskImage: mask, webkitMaskImage: mask } });

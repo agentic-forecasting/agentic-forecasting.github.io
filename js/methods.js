@@ -5,12 +5,12 @@
 import { GITHUB, RESULTS } from "./config.js";
 import { archiveReplay } from "./explainers.js";
 import { scoringSection } from "./scoring.js";
-import { AGENTS, FORECASTING_AGENTS, TSFMS } from "./lineup-data.js";
+import { AGENTS, AGENT_LINKS, FORECASTING_AGENTS, TSFMS } from "./lineup-data.js";
 import { KIND_GROUP, brandIcon, bySystem, h, logo, md, more, sectionHead, tex } from "./util.js";
 
 const KIND_TEXT = {
   agent: "General-purpose AI agents, such as Codex and Claude Code, that were not built for forecasting. They run unmodified in an Orbit sandbox with a shell and open internet access. Each agent receives only the task instruction and the run date, and must find everything else itself, including the history of the series. Agents built specifically for forecasting are a separate group, below.",
-  tsfm: "Time-series foundation models (TSFMs), used zero-shot. Each receives the curated input $X_d$: the history of the series and covariates selected by the task author. Toto 2.0 and FlowState, which do not take covariates, receive only the history. They show what a strong model achieves with inputs chosen by a person and no search. A history-only variant shows how much the covariates add.",
+  tsfm: "Time-series foundation models (TSFMs), used zero-shot on the curated input $X_d$. Each runs twice: on the history of the series alone, and with the covariates selected by the task author; the difference shows how much the covariates add. Toto 2.0 and FlowState take no covariates and run on the history alone. Chronos-3 and TimesFM-3 also run with the official forecast's previous issue as a covariate. Together they show what strong models achieve with inputs chosen by a person and no search.",
   fagent: "Published AI agents built for forecasting: MoiraiAgent, TimeClaw and TimeCopilot. Each runs GPT-6.2 Sol at high reasoning effort, the model of Codex with GPT-6.2 Sol, so that they differ from the general-purpose agents in their design, not in their model. They run on the curated input $X_d$, with no internet access; none of them takes covariates as data, so the covariates are written out as text. MoiraiAgent and TimeClaw also take text about the world, and receive what the Context Scout found for the run: a Codex agent running GPT-6.2 Sol in a sandbox with open internet access, which before the deadline looks for events and conditions on the dates to forecast, such as releases, outages, holidays and weather warnings, and writes them in the form and length each system accepts. The scout never forecasts, and leaves out every forecast of the target, the official one included.",
   graph: "Graph neural networks, trained from scratch on every run on the curated input $X_d$. They need a target made of several related series, the nodes of the graph, each with its own history; so far only the ERCOT peak load has them, the loads of its eight weather zones.",
   expert: "The forecast of the same series published by an official agency or by experts. We use the first issue published after the deadline, which no agent can see; earlier issues are public. Each task has its own official forecast, described on the task's page:",
@@ -21,7 +21,8 @@ const KIND_TEXT = {
 // Systems whose card also shows, step by step, how a run works; such a card spans the grid's
 // width, comes last in it, and shows before the system's first run.
 const DETAILS = {
-  "chronos-3-context": { kind: "tsfm", label: "Chronos-3 · covariates + context", steps: [
+  "chronos-3-context": { kind: "tsfm", label: "Chronos-3 with context", url: "https://huggingface.co/amazon/chronos-3-large",
+    about: "Chronos-3, given in addition the text the Context Scout found on the web before the deadline.", steps: [
     ["Context Scout", "After the curated input is built, a Codex agent running GPT-6.2 Sol with open internet access looks up what is known about the dates to forecast. Before the deadline, it writes two short English texts: what the series measures and what was unusual in its recent history, and the events known for the dates to forecast, each with its date, direction and size. It never forecasts, and it leaves out every forecast of the target, the official one included."],
     ["Translation", "Chronos-3's own translator, Claude Opus 5.5 as Amazon evaluated it, rewrites the two texts into statements of the fixed forms the model was trained on, each placed on the days it concerns: a one-day spike, a jump, a lasting change of level, a trend, a change in volatility, a seasonal cycle, a floor or a ceiling, or a value the series reaches. It may add public holidays it knows of. Anything it cannot express in these forms is left out."],
     ["Forecast", "Chronos-3 reads the statements together with the history and the covariates, and forecasts the nine quantiles of every target date. The statements of each run are kept with its forecast."],
@@ -206,7 +207,9 @@ export function systems(index) {
   const head = (kind, title = KIND_GROUP[kind], ...extra) => h("div", { class: "kind-head", id: `kind-${kind}` }, h("h3", {}, title),
     h("p", { class: "secondary small" }, md(KIND_TEXT[kind]), ...extra));
   const card = (s) => h("div", { class: `card sys-card${s.stopped ? " stopped" : ""}${DETAILS[s.id] ? " wide" : ""}`, id: `sys-${s.id}` },
-    h("div", { class: "sys-card-head" }, brandIcon(s.id, s.kind), h("strong", {}, s.label)), h("p", { class: "small secondary" }, s.description),
+    h("div", { class: "sys-card-head" }, brandIcon(s.id, s.kind), h("strong", {}, s.label),
+      s.url ? h("a", { class: "sys-ext", href: s.url, target: "_blank", rel: "noopener" }, "Project page ↗") : null),
+    h("p", { class: "small secondary" }, s.description),
     ...(DETAILS[s.id] ? [detail(DETAILS[s.id].steps)] : []));
   const item = (s, text, href) => h("div", { class: `sys-item${s.stopped ? " stopped" : ""}`, id: `sys-${s.id}`, title: s.description },
     logo(s.id), h("strong", {}, s.label), href ? h("a", { href }, text) : h("span", { class: "secondary" }, text));
@@ -225,30 +228,37 @@ export function systems(index) {
   // every agent of the lineup, then earlier agents that no longer run
   const planned = new Set(AGENTS.map(([id]) => id));
   const agentCards = [
-    ...AGENTS.map(([id, agent, model, maker]) => card({ id, kind: "agent", label: `${agent} · ${model}`,
+    ...AGENTS.map(([id, agent, model, maker]) => card({ id, kind: "agent", label: `${agent} · ${model}`, url: AGENT_LINKS[agent],
       description: `${model} by ${maker}, in ${AGENT_ABOUT[agent]}. High reasoning effort.` })),
     ...of("agent").filter((s) => !planned.has(s.id)).map(card),
   ];
-  const tsfmSeen = new Set(of("tsfm").map((s) => s.id));
   const fagentSeen = new Set(of("fagent").map((s) => s.id));
   return h("section", { class: "section" },
     sectionHead("systems", "What we compare", "Every forecaster in the benchmark and how it is set up, from agents that find their own information to models that see only the history. Each keeps the same color in the charts and tables."),
     head("agent", undefined, " Each agent also runs as a continual agent (see Continual agents), which differs only in how a run starts."),
     h("div", { class: "sys-grid" }, agentCards),
     head("fagent"),
-    h("div", { class: "sys-grid" }, [...of("fagent").map(card),
-      ...FORECASTING_AGENTS.filter(([id]) => !fagentSeen.has(id)).map(([id, name, , about]) => card({ id, kind: "fagent", label: DETAILS[id]?.label || name, description: `${about} Its forecasts appear here once it has run.` }))]),
+    h("div", { class: "sys-grid" }, [...of("fagent").map((s) => card({ ...s, url: FAGENT_LINKS[s.id] })),
+      ...FORECASTING_AGENTS.filter(([id]) => !fagentSeen.has(id)).map(([id, name, , about, url]) => card({ id, kind: "fagent", label: DETAILS[id]?.label || name, url, description: `${about} Its forecasts appear here once it has run.` }))]),
     head("tsfm"),
-    h("div", { class: "sys-grid" }, [...of("tsfm"),
-      ...TSFMS.filter(([id]) => !tsfmSeen.has(id)).map(([id, label]) => ({ id, label })),
-      ...Object.entries(DETAILS).filter(([id, d]) => d.kind === "tsfm" && !tsfmSeen.has(id)).map(([id, d]) => ({ id, label: d.label }))]
-      .map((s) => (s.kind ? s : { ...s, kind: "tsfm", description: "Its forecasts appear here once it has run." }))
-      .sort((a, b) => Boolean(DETAILS[a.id]) - Boolean(DETAILS[b.id])).map(card)),
-    ...(of("graph").length ? [head("graph"), h("div", { class: "sys-grid" }, of("graph").map(card))] : []),
+    // one card per model, whichever of its variants run (the kind's text names them), with its
+    // main variant's description; a variant with steps of its own (DETAILS) gets a wide card
+    h("div", { class: "sys-grid" }, [
+      ...TSFMS.map(([id, name, url, maker]) => {
+        const base = id.replace(/-univariate$/, "");
+        const main = index.systems.find((s) => s.id === base) || index.systems.find((s) => s.id === `${base}-univariate`);
+        // a model added before its first run has no record yet
+        return { id: base, kind: "tsfm", label: name, url, description: main?.description ?? `${maker}'s ${name}, used zero-shot.` };
+      }),
+      ...Object.entries(DETAILS).filter(([, d]) => d.kind === "tsfm").map(([id, d]) =>
+        ({ id, kind: "tsfm", label: d.label, url: d.url, description: index.systems.find((s) => s.id === id)?.description ?? d.about })),
+    ].map(card)),
+    ...(of("graph").length ? [head("graph"), h("div", { class: "sys-grid" }, of("graph").map((s) =>
+      card({ ...s, url: /^agcrn/.test(s.id) ? "https://github.com/LeiBAI/AGCRN" : null })))] : []),
     head("expert"),
     h("div", { class: "card item-list" }, experts.map((t) => h("a", { class: "sys-item", href: `#/t/${t.id}?at=inputs` },
       logo(expertOf(t)), h("strong", {}, t.baseline), h("span", { class: "secondary" }, t.title)))),
-    head("statistical"),
+    head("statistical", undefined, " ", h("a", { href: "https://github.com/Nixtla/statsforecast", target: "_blank", rel: "noopener" }, "StatsForecast ↗")),
     h("div", { class: "card item-list" }, of("statistical").map((s) => item(s, own(s)))),
     head("reference"),
     h("div", { class: "card item-list" }, references.map((s) => {
@@ -256,6 +266,9 @@ export function systems(index) {
       return item(s, task ? task.title : s.description, task ? `#/t/${task.id}` : null);
     })));
 }
+
+// Each forecasting agent's project page, by system id.
+const FAGENT_LINKS = Object.fromEntries(FORECASTING_AGENTS.map(([id, , , , url]) => [id, url]));
 
 // Who makes each agent program, for the agents' cards.
 const AGENT_ABOUT = {
