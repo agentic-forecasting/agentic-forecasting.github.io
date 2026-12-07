@@ -155,9 +155,8 @@ function continual(index) {
     h("div", { class: "card prose" },
       h("p", {}, "A continual agent starts each run from a snapshot of its previous run, with the same files and the same conversation. Its earlier forecasts are saved in a history folder, and its instruction includes one extra paragraph that asks it to compare them with the actual values published since and to improve its method. It receives no scores and must look up the actual values itself."),
       tex("\\delta = \\frac{\\mathrm{SQL}_{\\text{continual}}}{\\mathrm{SQL}_{\\text{fresh}}} - 1", true),
-      h("p", {}, md("Each continual agent is compared with the same agent starting fresh, on the forecasts that both made. A value of $\\delta$ below 0 means the continual agent was more accurate. A second variant, continual + TSFMs, is also asked in every run to run Chronos-2 and TimesFM with covariates it finds itself and to adjust their forecasts. It is compared with the continual agent in the same way.")),
-      more("The added instructions", h("p", { class: "note" }, "Continual agents, in every run after their first:"), quote(index.continual_note),
-        h("p", { class: "note" }, "Continual + TSFMs agents, in every run:"), quote(index.tsfm_note)),
+      h("p", {}, md("Each continual agent is compared with the same agent starting fresh, on the forecasts that both made. A value of $\\delta$ below 0 means the continual agent was more accurate.")),
+      more("The added instructions", h("p", { class: "note" }, "Continual agents, in every run after their first:"), quote(index.continual_note)),
       more("When a continual agent restarts", h("p", { class: "secondary small" }, "A continual agent can only continue from its previous run. If that run left no snapshot or no saved conversation, the agent starts over in the next run. The first continual agents started on October 28 and 29, 2026. All were restarted on November 4, when continuing from a snapshot became the standard. The Claude Code agents were restarted again on November 15 after an update to Claude Code 2.1.323, which cannot resume a conversation from an earlier version.")),
       h("p", { class: "note" }, h("a", { href: "#/?at=continual" }, "See the illustrated version and the results so far on the overview."))));
 }
@@ -166,7 +165,7 @@ function continual(index) {
  * continual agent links to its fresh agent's card. */
 function systems(index) {
   // still run first; the seasonal naive reference before the tasks' own no-change references
-  const of = (kind) => index.systems.filter((s) => s.kind === kind && !/-continual(-tsfm)?$/.test(s.id))
+  const of = (kind) => index.systems.filter((s) => s.kind === kind && !/-continual$/.test(s.id))
     .sort((a, b) => Boolean(a.stopped) - Boolean(b.stopped) || (b.id === "seasonal-naive") - (a.id === "seasonal-naive") || bySystem(a.id, b.id));
   const head = (kind, ...extra) => h("div", { class: "kind-head", id: `kind-${kind}` }, h("h3", {}, KIND_GROUP[kind]),
     h("p", { class: "secondary small" }, md(KIND_TEXT[kind]), ...extra));

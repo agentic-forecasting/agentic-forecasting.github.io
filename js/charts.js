@@ -159,7 +159,7 @@ const tickFormat = (v) => (Math.abs(v) >= 1000 ? compact(v) : d3.format(".3~g")(
 // systems a chart of every forecast hides until asked for: baselines, variants and agents no
 // longer run
 const quiet = (id) => ["statistical", "reference"].includes(system(id).kind) || Boolean(system(id).stopped)
-  || /-continual(-tsfm)?$|-expert$|-univariate$/.test(id);
+  || /-continual$|-expert$|-univariate$/.test(id);
 
 /**
  * Every forecast made a fixed number of days ahead against what happened: the actual series in

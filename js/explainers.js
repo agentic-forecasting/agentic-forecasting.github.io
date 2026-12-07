@@ -204,17 +204,6 @@ const ARMS = {
     steps: [...DAY, ["back", "Review", "In the next run, compares its earlier forecasts with the actual values published since."]],
     carry: "Keeps its workspace, its conversation and what it has learned for the next run",
   },
-  tsfm: {
-    label: "Continual + TSFMs",
-    text: "A continual agent that is also asked to run the time-series foundation models evaluated in this benchmark, and to improve on their forecasts.",
-    steps: [
-      ["search", "Gather", "Finds the history of the series and builds covariates for the models, such as weather, calendar effects and related series."],
-      ["layers", "Model", "Runs Chronos-2 and TimesFM with these covariates, alongside its own models."],
-      ["decide", "Decide", "Combines their forecasts and adjusts them for information the models cannot see."],
-      ["back", "Review", "Checks each model's errors against the actual values, and improves its covariates and the way it combines the models."],
-    ],
-    carry: "Keeps its models, its covariates and what it has learned for the next run",
-  },
 };
 // What continual agents wrote in their own reports in those runs, verbatim apart from
 // omissions marked "…" (each episode's trajectory.json in the results dataset).
@@ -228,14 +217,6 @@ const QUOTES = {
       text: "Nov 11's actual peak was 56,145 MW, 1.7% below my median of 57,131. ERCOT's own 06:30 forecast for that day was 56,243, only 0.2% above the actual." },
     { system: "codex-cli-gpt-6.1-sol-continual", task: "toronto_aqhi", day: "2026-11-11",
       text: "Reviewed earlier forecasts against newly published observations and updated the calibration." },
-  ],
-  tsfm: [
-    { system: "claude-code-claude-sonnet-5-5-continual-tsfm", task: "toronto_aqhi", day: "2026-11-08",
-      text: "The covariates were Open-Meteo PM2.5, NO2, ozone, wind, boundary-layer height and temperature, known ahead for the forecast window. A backtest on 24 past days showed the covariates helped: daily-max error (MAE) fell from about 0.6 to about 0.3 for tomorrow's lead. Both models had a low bias of about 0.15, which I added back." },
-    { system: "codex-cli-gpt-6.1-sol-continual-tsfm", task: "ercot_peak_load", day: "2026-11-08",
-      text: "Ran Chronos-2 and TimesFM 3.0 on CPU, with load history, weather, and calendar covariates; compared retrospective forecasts and adjusted for bias and weather uncertainty." },
-    { system: "claude-code-claude-sonnet-5-5-continual-tsfm", task: "lax_daily_tmax", day: "2026-11-08",
-      text: "With covariates: both essentially pass through the weather models' highs and come out about 2–3°F too hot. Open-Meteo's forecasts ran only about 0.5°F above the actual LAX highs on Nov 5–7, but the models added a bias learned from its reanalysis data, which runs cooler than the airport." },
   ],
 };
 
@@ -301,7 +282,7 @@ export function continualLoop(index) {
  * the sources they used; in a replay they have no network access and read only that archive. */
 export function archiveReplay(index) {
   let mode = "live";
-  const agents = index.systems.filter((s) => s.kind === "agent" && !s.stopped && !/-continual(-tsfm)?$/.test(s.id));
+  const agents = index.systems.filter((s) => s.kind === "agent" && !s.stopped && !/-continual$/.test(s.id));
   const picker = h("div");
   const caption = h("p", { class: "ar-caption" });
   const flow = h("div", { class: "ar-flow" });
@@ -345,7 +326,7 @@ export function archiveReplay(index) {
  * for itself: from the history of the series to anything a general-purpose agent can find. The
  * official forecast is the reference. Static: nothing moves. */
 export function lineup(index) {
-  const live = index.systems.filter((s) => !s.stopped && !/-continual(-tsfm)?$/.test(s.id));
+  const live = index.systems.filter((s) => !s.stopped && !/-continual$/.test(s.id));
   const of = (kind) => live.filter((s) => s.kind === kind);
   const short = (s) => (s.baseLabel || s.label).split(" · ")[0];
   const unique = (list) => [...new Map(list.map((s) => [short(s), s])).values()];

@@ -32,7 +32,7 @@ async function liveTasks(index) {
     const systems = {}, expert = Object.keys(t.pairs.live.systems).find((id) => system(id).kind === "expert");
     for (const [id, rows] of Object.entries(t.pairs.live.systems)) systems[id === expert ? EXPERT.id : id] = rows;
     return { id: t.id, title: t.spec.title, keys: t.pairs.keys, data: { systems }, windows: t.pairs.windows, expert,
-      continual: t.continual || [], continualTsfm: t.continual_tsfm || [], runDays: t.run_days || [] };
+      continual: t.continual || [], runDays: t.run_days || [] };
   }).filter((t) => Object.keys(t.data.systems).length);
 }
 
@@ -54,7 +54,7 @@ function keyFigure(index) {
   load(`tasks/${pick.id}.json`).then(async (t) => {
     // the task's leading system of each kind, and the latest run day with every date published
     // on which all of them forecast (else the latest with any published date)
-    const eligible = (id) => !system(id).stopped && !/-continual(-tsfm)?$|-expert$/.test(id);
+    const eligible = (id) => !system(id).stopped && !/-continual$|-expert$/.test(id);
     const leaders = ["agent", "tsfm", "expert", "statistical"].map((kind) => [...rank.keys()].find((id) => system(id).kind === kind && eligible(id))).filter(Boolean);
     const complete = t.run_days.filter((d) => d.resolved === d.target_dates);
     const day = complete.find((d) => leaders.every((id) => d.scores.live[id])) || complete[0] || t.run_days.find((d) => d.resolved > 0);
@@ -245,7 +245,7 @@ function live() {
 function continualResults(tasks) {
   const out = new Map();
   for (const t of tasks) {
-    for (const c of [...t.continual, ...t.continualTsfm]) {
+    for (const c of t.continual) {
       const rows = new Map(c.rows.map((r) => [r.system, r]));
       const a = rows.get(c.continual)?.sql, b = rows.get(c.fresh)?.sql;
       if (!(a > 0 && b > 0) || system(c.continual).stopped) continue;
@@ -262,31 +262,25 @@ function continualResults(tasks) {
  * the run days both completed, over the last 7 days, each task counting once. Renders into
  * `mount`. */
 function continualTrend(mount, tasks) {
-  const state = { versus: "fresh" };
   const body = h("div", {});
   const change = (v) => (Math.abs(v - 1) < 0.005 ? "same" : `${v < 1 ? "−" : "+"}${Math.abs(100 * (v - 1)).toFixed(0)}%`);
   const bases = [...new Set(tasks.flatMap((t) => t.continual.map((c) => c.fresh)))].filter((id) => !system(id).stopped).sort(bySystem);
   let paint = () => {};
   redraws.push(() => paint());
   const draw = () => {
-    const fresh = state.versus === "fresh";
-    const series = bases.map((id) => {
-      const [arm, twin] = fresh ? [`${id}-continual`, id] : [`${id}-continual-tsfm`, `${id}-continual`];
-      return { label: system(id).label, color: color(id), raw: acrossTasks(tasks.map((t) => ratioDays(t.runDays, arm, twin))), smooth: [] };
-    }).filter((s) => s.raw.length >= 2);
+    const series = bases.map((id) => (
+      { label: system(id).label, color: color(id), raw: acrossTasks(tasks.map((t) => ratioDays(t.runDays, `${id}-continual`, id))), smooth: [] }
+    )).filter((s) => s.raw.length >= 2);
     const chart = h("div", { class: "chart" });
     body.replaceChildren(
       h("div", { class: "card-head" },
         h("div", {}, h("div", { class: "card-title" }, "Over time"),
-          h("p", { class: "secondary small" }, fresh
-            ? "The error of each continual agent relative to the same agent starting fresh, in the same runs. A falling line means that the agent is benefiting from experience."
-            : "The error of each continual + TSFMs agent relative to the continual agent, in the same runs.")),
-        segmented([["fresh", "Continual vs. fresh"], ["tsfm", "Continual + TSFMs vs. continual"]], state.versus, (v) => { state.versus = v; draw(); }, "Comparison")),
+          h("p", { class: "secondary small" }, "The error of each continual agent relative to the same agent starting fresh, in the same runs. A falling line means that the agent is benefiting from experience."))),
       ...(series.length ? [h("div", { class: "trend-legend" }, series.map((s) => h("span", {}, h("span", { class: "key-line", style: { background: s.color } }), s.label))), chart]
         : [empty("Not enough completed runs yet.")]),
       h("p", { class: "note" }, "Each point is a 7-day average: the geometric mean across tasks of the SQL ratio, with equal weight for each task and at least 3 tasks. Only runs whose target dates have all been published are included, so the lines end about a week before today. Results are preliminary."));
     paint = series.length ? () => trendChart(chart, { series, log: true, format: change, height: 250,
-      reference: { value: 1, above: fresh ? "worse than the fresh agent" : "worse than the continual agent", below: fresh ? "better than the fresh agent" : "better than the continual agent" },
+      reference: { value: 1, above: "worse than the fresh agent", below: "better than the fresh agent" },
       label: "Continual agents compared with fresh agents over time, across tasks" }) : () => {};
     paint();
   };
@@ -300,7 +294,7 @@ function continualSection(index, loaded) {
   loaded.then((tasks) => {
     continualTrend(trend, tasks);
     const all = continualResults(tasks).filter((r) => r.tasks >= 3);
-    const agents = [...new Set(all.map((r) => r.id.replace(/-continual(-tsfm)?$/, "")))].sort(bySystem);
+    const agents = [...new Set(all.map((r) => r.id.replace(/-continual$/, "")))].sort(bySystem);
     if (!agents.length) { results.replaceChildren(empty("No results for continual agents yet.")); return; }
     const change = (c) => (Math.abs(c) < 0.005 ? h("span", { class: "delta" }, "no change")
       : h("span", { class: `delta ${c < 0 ? "good" : "bad"}` }, `${c < 0 ? "−" : "+"}${Math.abs(c * 100).toFixed(0)}% error`));
@@ -312,8 +306,7 @@ function continualSection(index, loaded) {
       h("div", { class: "card-title" }, "Results so far"),
       h("div", { class: "cont-agents" }, agents.map((id) => h("div", { class: "cont-agent" },
         systemCell(id, { link: true }),
-        line("Continual vs. fresh", all.find((r) => r.id === `${id}-continual`)),
-        line("+ TSFMs vs. continual", all.find((r) => r.id === `${id}-continual-tsfm`))))),
+        line("Continual vs. fresh", all.find((r) => r.id === `${id}-continual`))))),
       h("p", { class: "note" }, "Change in SQL relative to the comparison agent, on the forecasts that both made (geometric mean across tasks). Results are preliminary."));
   }).catch(() => results.replaceChildren(empty("Results for continual agents could not be loaded.")));
   return h("section", { class: "section" },

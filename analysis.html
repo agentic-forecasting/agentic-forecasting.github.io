@@ -8,18 +8,18 @@
 
 <header class="an-hero">
   <p class="an-eyebrow">Analysis of the agent trajectories</p>
-  <h1>How AI agents forecast: what 2,217 sessions show</h1>
+  <h1>How AI agents forecast: what 1,570 sessions show</h1>
   <div class="an-hero-grid">
     <div>
       <p class="an-sub">Agents are more accurate than foundation models when something better than the past values of the series can be found: <em>an official forecast, a grid operator's own forecast, or the same days in earlier years.</em> When nothing like that exists, agents are less accurate.</p>
-      <p class="an-who">We scored 2,217 agent sessions and read the trajectories of 1,202 of them step by step. This page explains why agents win, where they fail, and whether experience or foundation models make them better.</p>
+      <p class="an-who">We scored 1,570 agent sessions and read the trajectories of 859 of them step by step. This page explains why agents win, where they fail, and whether experience makes them better.</p>
       <p class="an-asof" id="an-asof"></p>
     </div>
     <ul class="an-facts" aria-label="What this analysis covers">
-      <li><b>The agents</b>Codex · GPT-6.1 Sol, Claude Code · Sonnet 5.5 and OpenClaw · DeepSeek V4.1 Flash, each in three settings.</li>
+      <li><b>The agents</b>Codex · GPT-6.1 Sol, Claude Code · Sonnet 5.5 and OpenClaw · DeepSeek V4.1 Flash, each in two settings.</li>
       <li><b>Compared with</b>Foundation models, statistical models and official forecasts, always on the same forecasts.</li>
       <li><b>Scored</b>As on the leaderboards: the skill score against the seasonal naive baseline.</li>
-      <li><b>Read</b>Every command, download and message of 1,202 sessions, by a second model. Every quote on this page was checked against the trajectory.</li>
+      <li><b>Read</b>Every command, download and message of 859 sessions, by a second model. Every quote on this page was checked against the trajectory.</li>
     </ul>
   </div>
 </header>
@@ -27,8 +27,8 @@
 <section class="an-sec" data-title="Key findings">
 <header class="an-head section-head" id="findings">
   <p class="an-eyebrow">Key findings</p>
-  <h2>Six things the trajectories show.</h2>
-  <p class="an-lede">Three explain why agents win, one where they lose, and two whether experience and foundation models help. <b>Select a finding to read its evidence.</b></p>
+  <h2>Five things the trajectories show.</h2>
+  <p class="an-lede">Three explain why agents win, one where they lose, and one whether experience helps. <b>Select a finding to read its evidence.</b></p>
 </header>
 <div class="an-grid">
 <a class="an-card an-tile" href="#/analysis?at=vs-models" data-at="vs-models">
@@ -61,12 +61,6 @@
   <p>A continual agent reviews its past forecasts and usually understands what went wrong. But it keeps repairing its first method. A fresh agent looks for the best method again in every run, and is just as accurate.</p>
   <span class="an-go">Read the evidence →</span>
 </a>
-<a class="an-card an-tile" href="#/analysis?at=tools" data-at="tools">
-  <span class="an-tile-top"><span class="an-tnum">6</span><span class="an-chip sea"><i></i>Foundation models as tools</span></span>
-  <h3>Agents use foundation models sensibly but do not improve their covariates</h3>
-  <p>When told to run foundation models, agents choose reasonable covariates for them. After the first run they almost never change those covariates. The models help only on tasks where nothing useful exists online.</p>
-  <span class="an-go">Read the evidence →</span>
-</a>
 </div>
 <p class="an-note sun">One caveat. Halfway through the period, a tool update lowered the reasoning effort of one agent, Claude Code. It then answered within seconds, often without checking any data. This is a problem with the setup, not a finding about forecasting. See <a href="#/analysis?at=effort" data-at="effort">Notes and limits</a>.</p>
 </section>
@@ -82,10 +76,9 @@
   <div><h3>SQL relative to another system</h3><p>One system's scaled quantile loss (SQL) divided by another system's SQL on the same forecasts, shown as a percentage. A value of −10% means the first system's error is 10% lower. We use it to compare a continual agent with the same agent starting fresh.</p></div>
   <div><h3>Best history-only model</h3><p>For each task, the most accurate system that sees only the history of the series: Chronos-2 · history only, or one of the six statistical models. A system that beats it has used information beyond the history.</p></div>
 </div>
-<div class="an-strip" style="--cols: 3">
+<div class="an-strip" style="--cols: 2">
   <div><p class="an-k">Setting</p><h3>Fresh</h3><p>The agent starts every run with no memory of earlier runs.</p></div>
   <div><p class="an-k">Setting</p><h3>Continual</h3><p>The agent continues from its previous run. It sees its earlier forecasts and the actual values published since, and is told to improve.</p></div>
-  <div><p class="an-k">Setting</p><h3>Continual + TSFMs</h3><p>As continual, and the agent is also told to run two foundation models, Chronos-2 and TimesFM-3, with covariates it chooses itself.</p></div>
   <div class="an-band"><span class="an-k">In full</span><p><a href="#/methods?at=definition">Methods</a> describes the tasks, the systems and the scoring.</p></div>
 </div>
 </section>
@@ -213,7 +206,7 @@
 <h3 id="nothing" data-nav="Nothing useful online">Nothing useful online: a model built in minutes loses to a pretrained one</h3>
 <p>Nobody publishes a forecast of the <a href="#/t/wikipedia_ai_pageviews">Wikipedia Artificial intelligence daily page views</a> or of <a href="#/t/vercel_anthropic_spend_share">Anthropic's share of Vercel AI Gateway spend</a>, and the news that moves these series cannot be known in advance. The only input is the history. So the agent does what a statistician would do. It downloads the history, tries a few simple models, tests them on recent weeks and averages the best ones.</p>
 <p>This loses for a clear reason. The agent has a few minutes and one series. Testing on a few recent weeks tends to favor models that react quickly to the last one or two days. In live use, such a model treats a short dip or spike as the start of a trend. A foundation model has seen a very large number of series and has learned that short moves like these usually fade.</p>
-<p>The evidence is direct. On the Wikipedia page views, the agent's own models are less accurate than Chronos-2 · history only. When the same agent was told to run the foundation models instead of building its own, it was more accurate than the fresh agent in every run after its first (see <a href="#/analysis?at=tools" data-at="tools">Do foundation models help agents?</a>).</p>
+<p>The evidence is direct. On the Wikipedia page views, the agent's own models are less accurate than Chronos-2 · history only.</p>
 <p>Two other tasks belong here. For the Vercel spend share, a prediction market exists, but it is much less accurate than the history-only models, and no agent used it. For the <a href="#/t/kp_index_daily_max">planetary Kp index</a>, a measure of geomagnetic activity, the official forecast is itself less accurate than the history-only models, so finding it does not help much.</p>
 <details class="more"><summary>Example: Wikipedia page views, run of November 13</summary><div class="body">
 <p>Codex averaged nine models that update their level within one or two days. Half of them also followed the recent trend. Page views had just fallen for a few days, and the models carried the low level forward. Six of the seven median forecasts were too low. Chronos-2 · history only was closer on six of the seven target dates. The agent also tried to get page views by the hour for the current day as an early signal, but the request was refused.</p>
@@ -301,48 +294,9 @@ The existing ensemble performed slightly better after historical surges<cite>GDE
 </div>
 </section>
 
-<section class="an-sec" data-title="Do foundation models help?" data-num="06">
-<header class="an-head section-head" id="tools">
-  <p class="an-eyebrow"><span class="an-num">06</span>Do foundation models help?<a class="an-rq" href="#/methods?at=questions" title="Research question 3, on the Methods page">RQ3</a></p>
-  <h2>Foundation models help only where nothing else exists.</h2>
-  <p class="an-lede">Agents ran the models correctly and chose sensible covariates. They did not improve those covariates over time.</p>
-</header>
-<div class="an-prose">
-<p>In the continual + TSFMs setting, the agent is also told to download two foundation models, Chronos-2 and TimesFM-3, run them on the history together with covariates that it chooses itself, and then adjust the result with what it knows.</p>
-
-<h3 id="covariates" data-nav="Agents choose sensible covariates">Agents choose sensible covariates</h3>
-<p>Codex ran both models successfully in all of its 146 sessions that we read. The covariates it chose were sensible, and sometimes more direct than those chosen by the task's author:</p>
-<div class="table-wrap"><table>
-<tr><th>Task</th><th>Covariates the agent chose</th></tr>
-<tr><td>Mississippi River stage</td><td>The flow at gauges upstream, on the Missouri, the Illinois and the upper Mississippi. This water reaches St. Louis some days later. The task's author had given the models rainfall, but not the upstream flow.</td></tr>
-<tr><td>SPP wind generation</td><td>The grid operator's own wind forecast, the load, and limits on wind output</td></tr>
-<tr><td>Wikipedia page views</td><td>Views of related articles, such as "Machine learning" and "Large language model", and holidays in the United States and India</td></tr>
-<tr><td>Vercel spend share</td><td>Spend on the models of competing companies</td></tr>
-<tr><td>TSA checkpoint throughput</td><td>The same day one year and two years earlier, and holidays</td></tr>
-</table></div>
-
-<h3 id="no-iteration" data-nav="They do not improve the covariates">They do not improve the covariates from run to run</h3>
-<p>After the first run, the agent kept the same covariates. In each run it updated their values, with one more day of data and a newer weather forecast, but it did not add, remove or test covariates. The set of covariates changed only when the agent had to start again from nothing. Holidays were handled by adjusting the model's output by hand, not by giving the model a better covariate.</p>
-<details class="more"><summary>The one clear exception</summary><div class="body">
-<p>In the run of November 24 on the Mississippi River stage, Codex added the expected future flow at an upstream gauge and the stage below a downstream lock as covariates, and removed one flow series whose timestamps did not line up. This agent was more accurate than the fresh agent in most runs. But the official river forecast still had most of the weight in its final forecast, so we cannot say the gain came from the new covariates.</p>
-</div></details>
-
-<h3 id="where-help" data-nav="Where the models help">The models help only where nothing else is available</h3>
-<p>How much the agent relied on the models depended on what else it had. On the ERCOT peak load, where a good official forecast exists, the two models together made up about 15% of the final forecast, and the agent shifted each of them by a fixed amount to remove its known bias. On the <a href="#/t/wikipedia_ai_pageviews">Wikipedia page views</a>, where nothing else exists, an average of six model runs was the forecast. This is the one task where the models clearly helped: the agent that used them was more accurate than the fresh agent, which builds its own statistical models, in every run after its first.</p>
-<details class="more"><summary>Task by task: continual and continual + TSFMs</summary><div class="body">
-<div class="an-chart" data-chart="arms"></div>
-<p class="note">The geometric mean over runs of the agent's SQL relative to the fresh agent in the same run. A filled point to the left of the hollow point means that the foundation models helped.</p>
-<p>For Codex, the models helped on the Wikipedia page views, the GDELT news articles and the Mississippi River stage. Accuracy was lower on the TSA checkpoint throughput and the Toronto daytime AQHI, and about the same elsewhere. On the TSA task the cause was not the models: the agent again subtracted too much for weather and for the holiday.</p>
-</div></details>
-<details class="more"><summary>For Claude Code, the instruction mostly made it work harder</summary><div class="body">
-<p>Claude Code in the continual + TSFMs setting was much more accurate than in the continual setting on several tasks. But it was already more accurate in its first run, before any learning could happen. The instruction to download and run models made it start downloading data and writing code. After the tool update on November 16 it skipped the models in most runs: it ran them in 37 of 41 sessions before the update and in 15 of 92 after. OpenClaw ran them in all 40 of its sessions.</p>
-</div></details>
-</div>
-</section>
-
-<section class="an-sec" data-title="Notes and limits" data-num="07">
+<section class="an-sec" data-title="Notes and limits" data-num="06">
 <header class="an-head section-head" id="notes">
-  <p class="an-eyebrow"><span class="an-num">07</span>Notes and limits<a class="an-rq" href="#/methods?at=questions" title="Research question 4, on the Methods page">RQ4</a></p>
+  <p class="an-eyebrow"><span class="an-num">06</span>Notes and limits<a class="an-rq" href="#/methods?at=questions" title="Research question 4, on the Methods page">RQ4</a></p>
   <h2>One setup problem, and the limits of this analysis.</h2>
 </header>
 <div class="an-prose">
@@ -395,7 +349,7 @@ The existing ensemble performed slightly better after historical surges<cite>GDE
 <h3 id="method" data-nav="Method">Method</h3>
 <ul>
 <li><strong>Scores.</strong> Every score on this page is computed like the leaderboards (<a href="#/methods?at=scoring">Scoring</a>), from the same data. Charts compare systems on the forecasts they share.</li>
-<li><strong>Reading the trajectories.</strong> A separate model, Codex with GPT-6.2 Sol, read the trajectories of 1,202 agent sessions on nine tasks, one by one. For each session it recorded the sources used, the method, the key decisions and the mistakes, and for continual agents what the agent learned and changed. Another 49 readings covered all sessions of one continual agent on one task, from first to last. The sessions are from the runs of October 16 to November 30, 2026.</li>
+<li><strong>Reading the trajectories.</strong> A separate model, Codex with GPT-6.2 Sol, read the trajectories of 859 agent sessions on nine tasks, one by one. For each session it recorded the sources used, the method, the key decisions and the mistakes, and for continual agents what the agent learned and changed. Another 49 readings covered all sessions of one continual agent on one task, from first to last. The sessions are from the runs of October 16 to November 30, 2026.</li>
 <li><strong>Checking the readings.</strong> Every reading had to quote the trajectory word for word and give the step number. Of the 6,092 quotes, 99.6% were found in the trajectories.</li>
 </ul>
 </div>

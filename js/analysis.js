@@ -13,7 +13,6 @@ const pct = (v) => (v == null ? "—" : `${v < 0 ? "−" : ""}${Math.abs(v).toFi
 const change = (ratio) => (ratio == null ? "—" : Math.abs(ratio - 1) < 0.005 ? "same" : `${ratio < 1 ? "−" : "+"}${Math.abs(100 * (ratio - 1)).toFixed(0)}%`);
 const geo = (values) => (values.length ? Math.exp(values.reduce((sum, v) => sum + Math.log(v), 0) / values.length) : null);
 const AGENT = { codex: S.codex, claude: S.claude };
-const SETTING = { continual: "Continual", "continual-tsfm": "Continual + TSFMs" };
 
 /** Adds a stylesheet to the document once; resolves when it has loaded (or failed). */
 function stylesheet(id, href) {
@@ -43,7 +42,7 @@ export async function analysisPage(app, index, params) {
 
   pickers(page);
   timelines(page);
-  const charts = { overview, covariates, horizon, "versus-official": versusOfficial, chain, "continual-table": continualTable, arms, change: changeChart };
+  const charts = { overview, covariates, horizon, "versus-official": versusOfficial, chain, "continual-table": continualTable, change: changeChart };
   for (const el of page.querySelectorAll("[data-chart]")) charts[el.dataset.chart]?.(el, page);
   outline(page);
   // a section opened from a link may be inside an expander
@@ -295,31 +294,30 @@ function horizon(el) {
 /* One continual agent against the same agent started fresh, run by run, on one task. */
 function chain(el, page) {
   const tasks = Object.entries(A.continual.tasks).sort((a, b) => a[1].title.localeCompare(b[1].title));
-  const state = { task: A.continual.tasks.ercot_peak_load ? "ercot_peak_load" : tasks[0][0], agent: "codex", setting: "continual" };
+  const state = { task: A.continual.tasks.ercot_peak_load ? "ercot_peak_load" : tasks[0][0], agent: "codex" };
   const controls = page.querySelector("#an-chain-switch");
   const chart = h("div", { class: "chart" });
   const read = h("p", { class: "trend-read" });
   let paint = () => {};
   redraws.push(() => paint());
   const draw = () => {
-    const points = A.continual.tasks[state.task][`${state.agent}:${state.setting}`] || [];
+    const points = A.continual.tasks[state.task][`${state.agent}:continual`] || [];
     const id = AGENT[state.agent];
     controls.replaceChildren(
       h("select", { class: "an-select", "aria-label": "Task", onchange: (event) => { state.task = event.target.value; draw(); } },
         tasks.map(([task, t]) => h("option", { value: task, selected: task === state.task }, t.title))),
-      segmented(Object.entries(AGENT).map(([name, agent]) => [name, system(agent).label]), state.agent, (v) => { state.agent = v; draw(); }, "Agent"),
-      segmented(Object.entries(SETTING), state.setting, (v) => { state.setting = v; draw(); }, "Setting"));
+      segmented(Object.entries(AGENT).map(([name, agent]) => [name, system(agent).label]), state.agent, (v) => { state.agent = v; draw(); }, "Agent"));
     const later = points.filter((p) => p.continued);
     const wins = later.filter((p) => p.ratio < 1).length;
     read.replaceChildren(...(later.length
-      ? [`${system(id).label}, ${SETTING[state.setting].toLowerCase()}: more accurate than the fresh agent in `, h("strong", {}, `${wins} of ${later.length}`),
+      ? [`${system(id).label}, continual: more accurate than the fresh agent in `, h("strong", {}, `${wins} of ${later.length}`),
         " runs that continued from an earlier run. SQL relative to the fresh agent in those runs: ", h("strong", {}, change(geo(later.map((p) => p.ratio)))), "."]
       : ["No completed runs to compare yet."]));
     paint = points.length ? () => trendChart(chart, {
-      series: [{ label: `${system(id).label}, ${SETTING[state.setting].toLowerCase()}`, color: color(id), raw: points.map((p) => ({ date: p.date, v: p.ratio })), smooth: [] }],
+      series: [{ label: `${system(id).label}, continual`, color: color(id), raw: points.map((p) => ({ date: p.date, v: p.ratio })), smooth: [] }],
       log: true, format: change, height: 250, marks: points.slice(1).filter((p) => !p.continued).map((p) => p.date),
       reference: { value: 1, above: "Worse than the fresh agent", below: "Better than the fresh agent" },
-      label: `${A.continual.tasks[state.task].title}: SQL of the ${SETTING[state.setting].toLowerCase()} agent relative to the fresh agent, by run` })
+      label: `${A.continual.tasks[state.task].title}: SQL of the continual agent relative to the fresh agent, by run` })
       : () => chart.replaceChildren();
     paint();
   };
@@ -352,28 +350,6 @@ function continualTable(el) {
       h("thead", {}, h("tr", { class: "group-head" }, h("th", {}), h("th", { colspan: 2, class: "num" }, system(S.codex).label), h("th", { colspan: 2, class: "num" }, system(S.claude).label)),
         h("tr", {}, h("th", {}, "Task"), head(better), head(sql), head(better), head(sql))),
       h("tbody", {}, rows))));
-}
-
-/* Continual and continual + TSFMs against the fresh agent, task by task. */
-function arms(el) {
-  const state = { agent: "codex" };
-  const body = h("div", {});
-  const head = h("div", { class: "an-chart-controls" });
-  const draw = () => {
-    const c = color(AGENT[state.agent]);
-    const series = [
-      { id: "continual", label: "Continual", color: c, shape: "hollow" },
-      { id: "continual-tsfm", label: "Continual + TSFMs", color: c },
-    ];
-    head.replaceChildren(segmented(Object.entries(AGENT).map(([name, agent]) => [name, system(agent).label]), state.agent, (v) => { state.agent = v; draw(); }, "Agent"), fixedLegend(series));
-    const by = d3.group(A.continual.by_task.filter((r) => r.agent === state.agent), (r) => r.task);
-    const rows = [...by].sort((a, b) => a[1][0].title.localeCompare(b[1][0].title)).map(([task, list]) => ({ label: list[0].title, href: taskHref(task),
-      marks: series.map((s) => ({ id: s.id, v: list.find((r) => r.arm === s.id)?.ratio })),
-      note: list.map((r) => `${SETTING[r.arm]}: ${r.runs} runs`).join(", ") }));
-    dotRows(body, { series, log: true, domain: [0.55, 1.8], ticks: [0.6, 0.8, 1, 1.25, 1.5], reference: 1, format: change, groups: [{ rows }] });
-  };
-  el.replaceChildren(head, body, h("div", { class: "an-axis-title" }, "SQL relative to the fresh agent (left of the dashed line: more accurate than the fresh agent)"));
-  draw();
 }
 
 /* Each fresh agent before and after the Claude Code update, on its own forecasts. */

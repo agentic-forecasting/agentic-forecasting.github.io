@@ -138,27 +138,24 @@ function resultsSection(t, state, rerender) {
     state.mode === "live" ? trendCard(t, state, rerender) : null,
     state.mode === "live" ? continualCard(t.continual, "Continual vs. fresh agents",
       "A continual agent continues from the sandbox and conversation of its previous run, sees its earlier forecasts and is asked to improve. It is compared with the same agent starting fresh, on the same forecasts.",
-      ["Fresh", "Continual"], "No forecasts from continual agents have been scored yet.") : null,
-    state.mode === "live" ? continualCard(t.continual_tsfm, "Continual + TSFMs vs. continual agents",
-      "A second continual agent is also asked, in every run, to run the benchmark's time-series foundation models with covariates it finds itself and to adjust their forecasts. It is compared with the continual agent on the same forecasts.",
-      ["Continual", "Continual + TSFMs"], "No forecasts from continual + TSFMs agents have been scored yet.") : null);
+      ["Fresh", "Continual"], "No forecasts from continual agents have been scored yet.") : null);
 }
 
 const change = (ratio) => (Math.abs(ratio - 1) < 0.005 ? "same" : `${ratio < 1 ? "−" : "+"}${Math.abs(100 * (ratio - 1)).toFixed(0)}%`);
 
-/** Do continual agents improve over time? One panel per agent still run: its fresh, continual
- * and continual + TSFMs variants on the runs whose target dates are all published, each run's
- * SQL as a thin line and the average of the most recent runs as a thick line; or the two
- * continual variants relative to the fresh agent. Dotted rules mark the runs in which the
- * continual agent was restarted. */
+/** Do continual agents improve over time? One panel per agent still run: its fresh and
+ * continual variants on the runs whose target dates are all published, each run's SQL as a
+ * thin line and the average of the most recent runs as a thick line; or the continual variant
+ * relative to the fresh agent. Dotted rules mark the runs in which the continual agent was
+ * restarted. */
 function trendCard(t, state, rerender) {
-  const bases = [...new Set([...(t.continual || []), ...(t.continual_tsfm || [])].map((c) => c.continual.replace(/-continual(-tsfm)?$/, "")))]
+  const bases = [...new Set((t.continual || []).map((c) => c.continual.replace(/-continual$/, "")))]
     .filter((id) => !system(id).stopped).sort(bySystem);
   const relative = state.trend === "relative";
   const drawn = bases.map((id) => {
-    const arms = [[id, "Fresh", "var(--muted)", null], [`${id}-continual`, "Continual", color(id), null], [`${id}-continual-tsfm`, "Continual + TSFMs", color(id), "5 4"]];
+    const arms = [[id, "Fresh", "var(--muted)", null], [`${id}-continual`, "Continual", color(id), null]];
     const own = arms.map(([arm, label, stroke, dash]) => ({ arm, label, color: stroke, dash, raw: completeDays(t.run_days, arm) }));
-    if (own[1].raw.length < 3 && own[2].raw.length < 3) return null;
+    if (own[1].raw.length < 3) return null;
     const versus = own.slice(1).map((s) => ({ ...s, raw: ratioDays(t.run_days, s.arm, id) }));
     const series = (relative ? versus : own).filter((s) => s.raw.length)
       .map((s) => ({ ...s, smooth: trailing(s.raw, windowFor(s.raw.length), relative) }));
@@ -192,15 +189,14 @@ function trendCard(t, state, rerender) {
           ? "The SQL of each continual agent relative to the same agent starting fresh, in the same run. Values below the dashed line mean that the continual agent was more accurate."
           : "SQL for each run (lower is better). If a continual agent is learning, its line should fall below the fresh agent's line and stay there.")),
       segmented([["sql", "SQL"], ["relative", "Relative to fresh"]], relative ? "relative" : "sql", (v) => { state.trend = v; rerender(); }, "Trend view")),
-    h("div", { class: "trend-legend" }, relative ? null : key("fresh", "Fresh"), key("solid", "Continual"), key("dashed", "Continual + TSFMs"),
+    h("div", { class: "trend-legend" }, relative ? null : key("fresh", "Fresh"), key("solid", "Continual"),
       key("mark", "Continual agent restarted"), h("span", { class: "note" }, "Thin lines: individual runs. Thick lines: average of the most recent runs (up to 7).")),
     h("div", { class: "trend-grid" }, panels),
     h("p", { class: "note" }, "Only runs whose target dates have all been published are included, so the lines end before the most recent runs. Results are preliminary."));
 }
 
-/** A continual arm against its twin, on the live forecasts both made: continual agents against
- * the fresh agent of the same harness and model, continual + TSFMs agents against the continual
- * agent. `p.fresh` is the twin, `p.continual` the arm's agent. */
+/** Continual agents against their twins, the fresh agent of the same harness and model, on the
+ * live forecasts both made. `p.fresh` is the twin, `p.continual` the continual agent. */
 function continualCard(arm, title, text, [twinHead, armHead], none) {
   if (!arm?.length) return null;
   const pairs = arm.filter((p) => p.rows.length === 2 && p.rows.every((r) => r.sql != null));
@@ -215,7 +211,7 @@ function continualCard(arm, title, text, [twinHead, armHead], none) {
         h("tbody", {}, pairs.map((p) => {
           const twin = score(p.rows, p.fresh), cont = score(p.rows, p.continual);
           const change = cont.sql / twin.sql - 1;
-          return h("tr", {}, h("td", {}, systemCell(p.continual.replace(/-continual(-tsfm)?$/, ""))),
+          return h("tr", {}, h("td", {}, systemCell(p.continual.replace(/-continual$/, ""))),
             h("td", { class: "num" }, fmt.ratio(twin.sql)), h("td", { class: "num" }, fmt.ratio(cont.sql)),
             h("td", { class: `num ${Math.abs(change) < 0.005 ? "" : change < 0 ? "good" : "bad"}`, title: `${armHead} SQL divided by ${twinHead} SQL, minus 1. A negative value means that ${armHead} was more accurate.` },
               Math.abs(change) < 0.005 ? "0%" : `${change > 0 ? "+" : "−"}${Math.abs(100 * change).toFixed(0)}%`),

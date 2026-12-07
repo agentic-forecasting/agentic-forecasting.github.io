@@ -85,7 +85,7 @@ export function setSystems(systems) {
     if (s.id in SLOTS || ["reference", "expert", "statistical"].includes(s.kind)) continue;
     const harness = s.kind === "agent" && Object.keys(HARNESS_SLOTS).find((p) => s.id.startsWith(p));
     // a continual agent, of either arm, takes its fresh twin's slot: the same agent, carrying on
-    const twin = s.id.replace(/-continual(-tsfm)?$/, "");
+    const twin = s.id.replace(/-continual$/, "");
     SLOTS[s.id] = harness ? HARNESS_SLOTS[harness] : twin in SLOTS ? SLOTS[twin] : SPARE[spare++ % SPARE.length];
   }
 }
@@ -137,7 +137,7 @@ export function logo(id, tint = color(id)) {
 /** Where a system's configuration is described: its card on the methods page. A continual
  * agent is its fresh agent's configuration run another way, so it shares that card. */
 export const systemHref = (id) => (system(id).kind === "expert" ? "#/methods?at=kind-expert"
-  : `#/methods?at=sys-${id.replace(/-continual(-tsfm)?$/, "")}`);
+  : `#/methods?at=sys-${id.replace(/-continual$/, "")}`);
 export const systemCell = (id, { link = false } = {}) => h("span", { class: "system-cell", title: system(id).description },
   logo(id), link ? h("a", { class: "sys-link", href: systemHref(id), title: "View this system's configuration" }, system(id).label) : system(id).label);
 
