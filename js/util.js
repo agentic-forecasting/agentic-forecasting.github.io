@@ -70,6 +70,8 @@ const SLOTS = {
   "timesfm-3": 5,
   "chronos-2-expert": 6,
   "timesfm-3-expert": 8,
+  agcrn: 9,
+  "agcrn-expert": 10,
 };
 const SPARE = [6, 8];
 let systemIndex = new Map();
@@ -98,11 +100,11 @@ export const color = (id) => {
 };
 export const running = (r) => !system(r.system).stopped;
 
-export const KINDS = ["agent", "tsfm", "expert", "statistical", "reference"];
-export const KIND_GROUP = { agent: "AI agents", expert: "Official forecast", tsfm: "Foundation models", statistical: "Statistical models", reference: "Naive baselines" };
-export const KIND_LABEL = { agent: "AI agent", expert: "Official forecast", tsfm: "Foundation model", statistical: "Statistical model", reference: "Naive baseline" };
+export const KINDS = ["agent", "tsfm", "graph", "expert", "statistical", "reference"];
+export const KIND_GROUP = { agent: "AI agents", expert: "Official forecast", tsfm: "Foundation models", graph: "Graph models", statistical: "Statistical models", reference: "Naive baselines" };
+export const KIND_LABEL = { agent: "AI agent", expert: "Official forecast", tsfm: "Foundation model", graph: "Graph model", statistical: "Statistical model", reference: "Naive baseline" };
 // each kind as it reads inside a sentence
-const KIND_NOUN = { agent: "AI agents", expert: "the official forecast", tsfm: "foundation models", statistical: "statistical models", reference: "naive baselines" };
+const KIND_NOUN = { agent: "AI agents", expert: "the official forecast", tsfm: "foundation models", graph: "graph models", statistical: "statistical models", reference: "naive baselines" };
 export const bySystem = (a, b) =>
   KINDS.indexOf(system(a).kind) - KINDS.indexOf(system(b).kind) || system(a).label.localeCompare(system(b).label);
 
@@ -116,8 +118,13 @@ const ORGS = [
   [/deepseek/, "deepseek", "DeepSeek"],
   [/^chronos-/, "aws", "Amazon"],
   [/^timesfm-/, "google", "Google"],
+  [/^timestral-/, "mistral", "Mistral"],
+  [/^toto-/, "datadog", "Datadog"],
+  [/^flowstate-/, "ibm", "IBM"],
 ];
-const GLYPHS = { statistical: ["stats", "Statistical model"], expert: ["official", "Official forecast"], reference: ["naive", "Naive baseline"] };
+// a foundation model whose maker has no logo here (t0-gamma, TiRex-2, Simons, ci-proto,
+// TimeH2O, ChakraTS) gets the TSFM glyph
+const GLYPHS = { tsfm: ["tsfm", "Foundation model"], graph: ["graph", "Graph model"], statistical: ["stats", "Statistical model"], expert: ["official", "Official forecast"], reference: ["naive", "Naive baseline"] };
 export function org(id) {
   const hit = ORGS.find(([pattern]) => pattern.test(id));
   const [file, name] = hit ? hit.slice(1) : GLYPHS[system(id).kind] || GLYPHS.statistical;

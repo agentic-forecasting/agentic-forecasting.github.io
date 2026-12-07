@@ -9,7 +9,8 @@ import { KIND_GROUP, bySystem, h, logo, md, more, sectionHead, tex } from "./uti
 
 const KIND_TEXT = {
   agent: "General-purpose AI agents, such as Codex and Claude Code, that were not built for forecasting. They run unmodified in an Orbit sandbox with a shell and open internet access. Each agent receives only the task instruction and the run date, and must find everything else itself, including the history of the series. Agents built specifically for forecasting will be added as a separate group.",
-  tsfm: "Time-series foundation models (TSFMs), used zero-shot. Each receives the curated input $X_d$: the history of the series and covariates selected by the task author. They show what a strong model achieves with inputs chosen by a person and no search. A history-only variant shows how much the covariates add.",
+  tsfm: "Time-series foundation models (TSFMs), used zero-shot. Each receives the curated input $X_d$: the history of the series and covariates selected by the task author. Toto 2.0 and FlowState, which do not take covariates, receive only the history. They show what a strong model achieves with inputs chosen by a person and no search. A history-only variant shows how much the covariates add.",
+  graph: "Graph neural networks, trained from scratch on every run on the curated input $X_d$. They need a target made of several related series, the nodes of the graph, each with its own history; so far only the ERCOT peak load has them, the loads of its eight weather zones.",
   expert: "The forecast of the same series published by an official agency or by experts. We use the first issue published after the deadline, which no agent can see; earlier issues are public. Each task has its own official forecast, described on the task's page:",
   statistical: "Classical models from the StatsForecast library, fitted only to the history of the series in $X_d$, with no covariates and no internet access. Their quantiles are the bounds of each model's prediction intervals (for simple exponential smoothing, conformal intervals based on its errors on the most recent part of the history). They show how accurate a forecast can be with the history alone.",
   reference: "Simple baselines used as points of comparison. The skill score compares every system with the seasonal naive forecast on the same forecasts, so the seasonal naive forecast itself scores 0%. Tasks that forecast a market price also include a no-change forecast: the latest price.",
@@ -191,6 +192,7 @@ function systems(index) {
     h("div", { class: "sys-grid" }, of("agent").map(card)),
     head("tsfm"),
     h("div", { class: "sys-grid" }, of("tsfm").map(card)),
+    ...(of("graph").length ? [head("graph"), h("div", { class: "sys-grid" }, of("graph").map(card))] : []),
     head("expert"),
     h("div", { class: "card item-list" }, experts.map((t) => h("a", { class: "sys-item", href: `#/t/${t.id}?at=inputs` },
       logo(expertOf(t)), h("strong", {}, t.baseline), h("span", { class: "secondary" }, t.title)))),
