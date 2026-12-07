@@ -2,7 +2,7 @@
 // decomposition, with made-up numbers), a run day, how each kind of agent spends a run day
 // (with continual agents' own words, quoted from their reports), and how a day is archived and
 // replayed (methods page).
-import { dayLabel, h, logo, md, redraws, segmented, systemCell } from "./util.js";
+import { dayLabel, h, hasLogo, logo, md, redraws, segmented, systemCell } from "./util.js";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -322,6 +322,26 @@ export function archiveReplay(index) {
       h("li", {}, h("span", { class: "ar-check" }, icon("check")), h("div", {}, h("strong", {}, title), h("span", {}, md(text)))))));
 }
 
+// The systems in the benchmark's plan, shown whether or not they have forecasts yet: the
+// foundation models of af/tsfm.py, the forecasting agents to be run from X_d, and the agents of
+// configs/agents (active and pending). [id for the logo, name, models]
+const PLAN = {
+  tsfm: [["chronos-2", "Chronos-2"], ["timesfm-3", "TimesFM-3"], ["timestral-209m", "Timestral-209M"], ["t0-gamma", "t0-gamma"],
+    ["tirex-2", "TiRex-2"], ["simons-297m", "Simons-297M"], ["toto-2-univariate", "Toto 2.0"], ["flowstate-r1.1-univariate", "FlowState r1.1"],
+    ["ci-proto", "ci-proto"], ["timeh2o-v1", "TimeH2O-v1"], ["chakrats-os-10m", "ChakraTS-OS"]],
+  forecasting: [["moiraiagent", "MoiraiAgent", "GPT-6.2 Sol"], ["timecopilot", "TimeCopilot", "GPT-6.2 Sol"]],
+  agent: [
+    ["codex-cli-gpt-6.2-sol", "Codex", "GPT-6.2 Sol, GPT-6.2 Astra, GPT-6 Sol, GPT-5.6 Sol"],
+    ["claude-code-claude-opus-5-5", "Claude Code", "Claude Opus 5.5"],
+    ["antigravity-cli-gemini-4-neon", "Antigravity CLI", "Gemini 4 Neon"],
+    ["grok-build-grok-4.6", "Grok Build", "Grok 4.6"],
+    ["kimi-code-kimi-k3.1-pro", "Kimi Code", "Kimi K3.1 Pro"],
+    ["qwen-code-qwen4-max", "Qwen Code", "Qwen4 Max"],
+    ["muse-code-muse-wonder-1.0", "Muse", "Muse Wonder 1.0"],
+    ["openclaw-cli-deepseek-v4-flash", "OpenClaw", "DeepSeek V4.1 Flash"],
+  ],
+};
+
 /** The kinds of system this benchmark compares, ordered by how much information each chooses
  * for itself: from the history of the series to anything a general-purpose agent can find. The
  * official forecast is the reference. Static: nothing moves. */
@@ -329,8 +349,10 @@ export function lineup(index) {
   const live = index.systems.filter((s) => !s.stopped && !/-continual$/.test(s.id));
   const of = (kind) => live.filter((s) => s.kind === kind);
   const short = (s) => (s.baseLabel || s.label).split(" · ")[0];
-  const unique = (list) => [...new Map(list.map((s) => [short(s), s])).values()];
-  const who = (list) => h("div", { class: "lu-who" }, unique(list).map((s) => h("span", {}, logo(s.id), short(s))));
+  const mark = (id) => (hasLogo(id) ? logo(id) : null);
+  const names = (list) => h("div", { class: "lu-who" }, list.map(([id, name]) => h("span", {}, mark(id), name)));
+  const runs = (list) => h("ul", { class: "lu-who lu-runs" }, list.map(([id, name, models]) =>
+    h("li", {}, mark(id), h("b", {}, name), h("span", { class: "note" }, models))));
   const stats = of("statistical");
   const experts = index.tasks.filter((t) => t.baseline && !/no-change/i.test(t.baseline));
   const column = (cls, title, gets, ...rest) => h("div", { class: `lu-col ${cls}` }, h("h3", {}, title), h("p", { class: "lu-gets" }, ...gets), ...rest);
@@ -341,11 +363,11 @@ export function lineup(index) {
       column("stat", "Statistical models", [h("b", {}, "The history of the series only."), " Each model is fitted again in every run."],
         h("div", { class: "lu-who" }, h("span", {}, logo(stats[0]?.id || "stat"), `${stats.length} classical models`)),
         h("span", { class: "note" }, stats.map(short).join(", "))),
-      column("tsfm", "Time-series foundation models", [h("b", {}, "The history and covariates selected by a person,"), " such as weather forecasts."], who(of("tsfm"))),
-      column("coming", "Forecasting agents", [h("b", {}, "The same data, with forecasting tools built in."), " These agents are designed specifically for forecasting."],
-        h("div", { class: "lu-who" }, h("span", {}, "To be added"))),
+      column("tsfm", "Time-series foundation models", [h("b", {}, "The history and covariates selected by a person,"), " such as weather forecasts."], names(PLAN.tsfm)),
+      column("fa", "Forecasting agents", [h("b", {}, "The same data, with forecasting tools built in."), " These agents are designed specifically for forecasting."],
+        runs(PLAN.forecasting)),
       column("focus", "General-purpose AI agents", [h("b", {}, "Only the question."), " They find the data and context themselves, and build their own method with code, statistical models or foundation models."],
-        who(of("agent")))),
+        runs(PLAN.agent))),
     h("div", { class: "lu-bar" }, logo(of("expert")[0]?.id || "expert"), h("strong", {}, "Reference: the official forecast."),
       ` On ${experts.length} of the ${index.tasks.length} tasks, every system is also compared with the forecast that an agency or a group of experts publishes for the same series, such as ERCOT's load forecast, the NWS river forecast and the CDC FluSight ensemble.`));
 }

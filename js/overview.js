@@ -10,6 +10,7 @@ import { load } from "./data.js";
 import { coverageGroups, taxonomyDisc } from "./disc.js";
 import { domainResults } from "./domains.js";
 import { continualLoop, lineup, runDay, twoWays } from "./explainers.js";
+import { teamSection } from "./team.js";
 import { acrossTasks, ratioDays } from "./trend.js";
 import {
   bySystem, color, dayLabel, empty, fmt, h, keyLine, KIND_LABEL, kindToggles, leaderboard, OVERALL, parseDay, redraws, sectionHead,
@@ -385,5 +386,6 @@ export function overview(app, index) {
         h("p", { class: "secondary" }, "Every forecast, actual value and agent trajectory is public. Each task is a self-contained Orbit task with its own data-collection script."),
         h("div", { class: "cta" },
           h("a", { class: "button primary", href: "#/methods" }, "Read the methods"),
-          h("a", { class: "button", href: `https://huggingface.co/datasets/${RESULTS}`, target: "_blank", rel: "noopener" }, "Results dataset ↗")))));
+          h("a", { class: "button", href: `https://huggingface.co/datasets/${RESULTS}`, target: "_blank", rel: "noopener" }, "Results dataset ↗")))),
+    teamSection());
 }

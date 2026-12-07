@@ -121,7 +121,10 @@ const ORGS = [
   [/^timestral-/, "mistral", "Mistral"],
   [/^toto-/, "datadog", "Datadog"],
   [/^flowstate-/, "ibm", "IBM"],
+  [/^antigravity-/, "google", "Google"],
 ];
+/** Whether the maker of system `id` has a logo here (others get a kind glyph, or none in the lineup). */
+export const hasLogo = (id) => ORGS.some(([pattern]) => pattern.test(id));
 // a foundation model whose maker has no logo here (t0-gamma, TiRex-2, Simons, ci-proto,
 // TimeH2O, ChakraTS) gets the TSFM glyph
 const GLYPHS = { tsfm: ["tsfm", "Foundation model"], graph: ["graph", "Graph model"], statistical: ["stats", "Statistical model"], expert: ["official", "Official forecast"], reference: ["naive", "Naive baseline"] };
