@@ -1,19 +1,21 @@
 // Methods: the idea formally, the research questions, how a task is defined and timed, how
 // forecasts are scored (scoring.js), how a run is archived and replayed, continual agents,
-// every system's configuration (the leaderboards link here), related benchmarks, taxonomy and
+// every forecaster's configuration (the leaderboards link here), related benchmarks, taxonomy and
 // data.
 import { GITHUB, RESULTS } from "./config.js";
 import { archiveReplay } from "./explainers.js";
 import { scoringSection } from "./scoring.js";
-import { KIND_GROUP, bySystem, h, logo, md, more, sectionHead, tex } from "./util.js";
+import { AGENTS, FORECASTING_AGENTS, TSFMS } from "./lineup-data.js";
+import { KIND_GROUP, brandIcon, bySystem, h, logo, md, more, sectionHead, tex } from "./util.js";
 
 const KIND_TEXT = {
   agent: "General-purpose AI agents, such as Codex and Claude Code, that were not built for forecasting. They run unmodified in an Orbit sandbox with a shell and open internet access. Each agent receives only the task instruction and the run date, and must find everything else itself, including the history of the series. Agents built specifically for forecasting will be added as a separate group.",
+  forecasting: "Agents built for forecasting. They run on the host on the curated input $X_d$, without internet access, and use the same language model as Codex with GPT-6.2 Sol, so that they differ from the general-purpose agents in their design, not in their model.",
   tsfm: "Time-series foundation models (TSFMs), used zero-shot. Each receives the curated input $X_d$: the history of the series and covariates selected by the task author. Toto 2.0 and FlowState, which do not take covariates, receive only the history. They show what a strong model achieves with inputs chosen by a person and no search. A history-only variant shows how much the covariates add.",
   graph: "Graph neural networks, trained from scratch on every run on the curated input $X_d$. They need a target made of several related series, the nodes of the graph, each with its own history; so far only the ERCOT peak load has them, the loads of its eight weather zones.",
   expert: "The forecast of the same series published by an official agency or by experts. We use the first issue published after the deadline, which no agent can see; earlier issues are public. Each task has its own official forecast, described on the task's page:",
   statistical: "Classical models from the StatsForecast library, fitted only to the history of the series in $X_d$, with no covariates and no internet access. Their quantiles are the bounds of each model's prediction intervals (for simple exponential smoothing, conformal intervals based on its errors on the most recent part of the history). They show how accurate a forecast can be with the history alone.",
-  reference: "Simple baselines used as points of comparison. The skill score compares every system with the seasonal naive forecast on the same forecasts, so the seasonal naive forecast itself scores 0%. Tasks that forecast a market price also include a no-change forecast: the latest price.",
+  reference: "Simple baselines used as points of comparison. The skill score compares every forecaster with the seasonal naive forecast on the same forecasts, so the seasonal naive forecast itself scores 0%. Tasks that forecast a market price also include a no-change forecast: the latest price.",
 };
 
 const def = (...pairs) => h("dl", { class: "def" }, pairs.flatMap(([term, text]) => [h("dt", {}, md(term)), h("dd", {}, ...[text].flat().map((t) => (typeof t === "string" ? md(t) : t)))]));
@@ -30,7 +32,7 @@ function idea() {
     h("span", { class: "nest-label" }, tex(symbol), h("span", {}, label)), inner);
   return h("section", { class: "section" },
     sectionHead("idea", "The idea",
-      "A forecast can be improved in two ways: with a better model, or with better information. Benchmarks that give every system the same inputs measure only the first. AI agents can search for information themselves, so this benchmark measures both."),
+      "A forecast can be improved in two ways: with a better model, or with better information. Benchmarks that give every forecaster the same inputs measure only the first. AI agents can search for information themselves, so this benchmark measures both."),
     h("div", { class: "card eq-card" },
       h("div", { class: "eyebrow" }, "The error of a forecast has two parts"),
       tex("\\mathbb{E}\\big[(\\hat Y - Y)^2\\big] = \\htmlClass{t-est}{\\underbrace{\\mathbb{E}\\big[(\\hat Y - \\mathbb{E}[Y\\mid\\mathcal{F}_t])^2\\big]}_{\\text{estimation error}}} + \\htmlClass{t-inf}{\\underbrace{\\mathbb{E}\\big[\\operatorname{Var}(Y\\mid\\mathcal{F}_t)\\big]}_{\\text{information error}}}", true),
@@ -91,12 +93,12 @@ function dayTimeline() {
     h("div", {}, h("strong", {}, title), " ", h("span", { class: "secondary" }, md(text))));
   return h("ol", { class: "vtl" },
     moment("p_{d-1}", null, "The actual value for the previous day is published."),
-    rule("1", "The latest value is available.", "$p_{d-1} < s_d$, so every system can use it."),
+    rule("1", "The latest value is available.", "$p_{d-1} < s_d$, so every forecaster can use it."),
     moment("s_d", "07:05", "The run starts. $X_d$ is recorded, and each agent starts in a new sandbox."),
     rule("2", "Agents have enough time.", "$s_d + T + m \\le t_d$, where $T$ is the agents' 90-minute time limit and $m$ is a margin for setting up the sandbox."),
     moment("t_d", "09:25", "The deadline. Forecasts are due, and the sources the agents saved are archived."),
     rule("4", "Agents and the official forecast use nearly the same information, where the schedule allows.", "$t_d < b_d$: the deadline falls a few minutes before the official forecast is issued, so agents cannot see it."),
-    moment("b_d", "09:30", "The next issue of the official forecast is published. Every system is compared with this issue."),
+    moment("b_d", "09:30", "The next issue of the official forecast is published. Every forecaster is compared with this issue."),
     rule("3", "No outcome is known at the deadline.", "$t_d$ falls before the first target date $d + \\min H$ begins, so no observation for any target date has been published."),
     moment("d + h", null, "The target dates, for $h \\in H$."),
     moment("p_{d+h}", null, "The actual value is published. Every forecast for that date is scored against the first published value; later revisions are ignored."));
@@ -108,10 +110,10 @@ function definition(index) {
   const days = (hs) => (hs.length > 1 ? `${d3.min(hs)}–${d3.max(hs)}` : `${hs[0]}`);
   const interval = (n) => (n === 1 ? "Daily" : n === 7 ? "Weekly" : `Every ${n} days`);
   return h("section", { class: "section" },
-    sectionHead("definition", "Task definition", "A task is defined by five elements. They ensure that every system forecasts the same quantity at the same time, using only information that was available before the outcome was known."),
+    sectionHead("definition", "Task definition", "A task is defined by five elements. They ensure that every forecaster forecasts the same quantity at the same time, using only information that was available before the outcome was known."),
     h("div", { class: "card" }, tex("\\tau = (y,\\ \\Delta,\\ H,\\ X,\\ B)", true), def(
       ["$y$ · target", "The series to forecast, with one value $y_u$ per day or week. Each value is scored as first published by its source, at time $p_u$; later revisions are ignored. The task instruction defines $y_u$ precisely enough for anyone to recompute it: the source report, the aggregation (for example, ERCOT's daily peak is the highest hourly average load), the local day, and the number of observations a day must have."],
-      ["$\\Delta$ · run interval", "Runs take place on the dates $d_0, d_0 + \\Delta, d_0 + 2\\Delta, \\dots$, where $\\Delta$ is one day for daily tasks and one week for weekly tasks. Every system submits one forecast per run."],
+      ["$\\Delta$ · run interval", "Runs take place on the dates $d_0, d_0 + \\Delta, d_0 + 2\\Delta, \\dots$, where $\\Delta$ is one day for daily tasks and one week for weekly tasks. Every forecaster submits one forecast per run."],
       ["$s_d,\\ t_d$ · start and deadline", "Each run starts at $s_d$, and forecasts are due at the deadline $t_d$. Both are fixed local times, set by the timing rules below."],
       ["$H$ · horizons", "Each run forecasts the dates $d + h$ for $h \\in H$. These are the dates covered by the official forecast, so every horizon can be compared with it. A forecast consists of nine quantiles per date, at levels $0.1, \\dots, 0.9$."],
       ["$X$ · curated input", "The history of the series and covariates selected by the task author, as published before $s_d$. Only the foundation models and statistical models receive it. Where an official forecast exists, $X_d$ also includes its latest issue before $s_d$, which is given only to the “covariates + official forecast” variants of the foundation models."],
@@ -119,7 +121,7 @@ function definition(index) {
     h("div", { class: "card" },
       h("div", { class: "card-title" }, "A run and its timing rules ", h("span", { class: "note" }, "(example times are for the ERCOT task, US Central Time)")),
       dayTimeline(),
-      h("p", { class: "note" }, md("Rules 1 to 3 always apply; rule 4 applies where the schedule allows. If the official forecast is issued too soon after the previous day's value ($p_{d-1} + T + m > b_d$), or in the same release, the run still starts after that value, and systems are compared with the issue that agents can see. The table below marks these tasks. The official forecast given to the foundation models as a covariate is always the issue before the one used for comparison.")),
+      h("p", { class: "note" }, md("Rules 1 to 3 always apply; rule 4 applies where the schedule allows. If the official forecast is issued too soon after the previous day's value ($p_{d-1} + T + m > b_d$), or in the same release, the run still starts after that value, and forecasters are compared with the issue that agents can see. The table below marks these tasks. The official forecast given to the foundation models as a covariate is always the issue before the one used for comparison.")),
       more("Schedule of each task", h("div", { class: "table-wrap" }, h("table", {},
         h("thead", {}, h("tr", {}, ["Task", "Run interval", "Start", "Deadline", "Horizons (days)", "Official forecast", "Visible to agents"].map((c) => h("th", {}, c)))),
         h("tbody", {}, index.tasks.map((t) => h("tr", {},
@@ -138,7 +140,7 @@ function replay(index) {
     sectionHead("replay", "Live runs and offline replay", "Every run takes place live and is then archived, so that it can be repeated offline. Comparing the two separates the information an agent found from how it used that information."),
     archiveReplay(index),
     h("div", { class: "card table-wrap" }, h("table", {},
-      h("thead", {}, h("tr", {}, h("th", {}, "What each system receives"), h("th", {}, "Live run"), h("th", {}, "Offline replay"))),
+      h("thead", {}, h("tr", {}, h("th", {}, "What each forecaster receives"), h("th", {}, "Live run"), h("th", {}, "Offline replay"))),
       h("tbody", {},
         row(h("strong", {}, "AI agents"), "The task instruction, a file with the run date, target dates, deadline and quantile levels, and open internet access. The time limit is 90 minutes, without administrator rights.",
           "The same task without network access or hosted web search, plus the archive of that run."),
@@ -167,10 +169,10 @@ function systems(index) {
   // still run first; the seasonal naive reference before the tasks' own no-change references
   const of = (kind) => index.systems.filter((s) => s.kind === kind && !/-continual$/.test(s.id))
     .sort((a, b) => Boolean(a.stopped) - Boolean(b.stopped) || (b.id === "seasonal-naive") - (a.id === "seasonal-naive") || bySystem(a.id, b.id));
-  const head = (kind, ...extra) => h("div", { class: "kind-head", id: `kind-${kind}` }, h("h3", {}, KIND_GROUP[kind]),
+  const head = (kind, title = KIND_GROUP[kind], ...extra) => h("div", { class: "kind-head", id: `kind-${kind}` }, h("h3", {}, title),
     h("p", { class: "secondary small" }, md(KIND_TEXT[kind]), ...extra));
   const card = (s) => h("div", { class: `card sys-card${s.stopped ? " stopped" : ""}`, id: `sys-${s.id}` },
-    h("div", { class: "sys-card-head" }, logo(s.id), h("strong", {}, s.label)), h("p", { class: "small secondary" }, s.description));
+    h("div", { class: "sys-card-head" }, brandIcon(s.id, s.kind), h("strong", {}, s.label)), h("p", { class: "small secondary" }, s.description));
   const item = (s, text, href) => h("div", { class: `sys-item${s.stopped ? " stopped" : ""}`, id: `sys-${s.id}`, title: s.description },
     logo(s.id), h("strong", {}, s.label), href ? h("a", { href }, text) : h("span", { class: "secondary" }, text));
   // the kind's text says how every statistical model is fitted; each item keeps only its own
@@ -185,12 +187,23 @@ function systems(index) {
   const experts = index.tasks.filter((t) => t.baseline && !/no-change/i.test(t.baseline));
   const expertOf = (t) => (index.systems.find((s) => s.kind === "expert" && s.label === t.baseline) || index.systems.find((s) => s.kind === "expert"))?.id;
   const references = of("reference");
+  // every agent of the lineup, then earlier agents that no longer run
+  const planned = new Set(AGENTS.map(([id]) => id));
+  const agentCards = [
+    ...AGENTS.map(([id, agent, model, maker]) => card({ id, kind: "agent", label: `${agent} · ${model}`,
+      description: `${model} by ${maker}, in ${AGENT_ABOUT[agent]}. High reasoning effort.` })),
+    ...of("agent").filter((s) => !planned.has(s.id)).map(card),
+  ];
+  const tsfmSeen = new Set(of("tsfm").map((s) => s.id));
   return h("section", { class: "section" },
-    sectionHead("systems", "Systems", "Every system and its configuration. A system keeps the same color and logo across the site."),
-    head("agent", " Each agent also runs in two continual variants (see Continual agents), which differ only in how a run starts."),
-    h("div", { class: "sys-grid" }, of("agent").map(card)),
+    sectionHead("systems", "What we compare", "Every forecaster in the benchmark and how it is set up, from agents that find their own information to models that see only the history. Each keeps the same color in the charts and tables."),
+    head("agent", undefined, " Each agent also runs as a continual agent (see Continual agents), which differs only in how a run starts."),
+    h("div", { class: "sys-grid" }, agentCards),
+    head("forecasting", "Forecasting agents"),
+    h("div", { class: "sys-grid" }, FORECASTING_AGENTS.map(([id, name, maker, about]) => card({ id, kind: "agent", label: name, description: about }))),
     head("tsfm"),
-    h("div", { class: "sys-grid" }, of("tsfm").map(card)),
+    h("div", { class: "sys-grid" }, [...of("tsfm").map(card),
+      ...TSFMS.filter(([id]) => !tsfmSeen.has(id)).map(([id, name]) => card({ id, kind: "tsfm", label: name, description: "Its forecasts appear here once it has run." }))]),
     ...(of("graph").length ? [head("graph"), h("div", { class: "sys-grid" }, of("graph").map(card))] : []),
     head("expert"),
     h("div", { class: "card item-list" }, experts.map((t) => h("a", { class: "sys-item", href: `#/t/${t.id}?at=inputs` },
@@ -204,19 +217,31 @@ function systems(index) {
     })));
 }
 
+// Who makes each agent program, for the agents' cards.
+const AGENT_ABOUT = {
+  "Codex": "Codex, OpenAI's coding agent",
+  "Claude Code": "Claude Code, Anthropic's coding agent",
+  "Antigravity CLI": "Antigravity CLI, Google's coding agent",
+  "Grok Build": "Grok Build, xAI's coding agent",
+  "Kimi Code": "Kimi Code, Moonshot AI's coding agent",
+  "Qwen Code": "Qwen Code, Alibaba's coding agent",
+  "Muse": "Muse Code, Meta's coding agent",
+  "OpenClaw": "OpenClaw, an open-source agent",
+};
+
 function related() {
   const rows = [
     ["GIFT-Eval, fev-bench", "Numerical series", "History only (fixed)", "TSFMs", "Already known (retrospective)"],
     ["Time-MMD, CiK, TimesX, MUSE-Bench", "Numerical series", "History and pre-built text context (fixed)", "TSFMs, LLMs and combinations", "Already known (retrospective)"],
     ["Dr-CiK", "Numerical series", "Retrieval from an anonymized corpus generated by an LLM", "Retrieval agents paired with forecasters", "Already known (retrospective)"],
-    ["CREF", "Numerical series", "History and covariates provided to every system; one agent baseline may also search the web", "TSFMs, statistical models, LLMs and one agent baseline", "Not yet known (live)"],
-    ["ForecastBench", "Yes/no questions from prediction markets and datasets", "The question only; each system uses its own knowledge or retrieval", "LLMs, superforecasters and the general public", "Not yet known (live)"],
+    ["CREF", "Numerical series", "History and covariates provided to every forecaster; one agent baseline may also search the web", "TSFMs, statistical models, LLMs and one agent baseline", "Not yet known (live)"],
+    ["ForecastBench", "Yes/no questions from prediction markets and datasets", "The question only; each forecaster uses its own knowledge or retrieval", "LLMs, superforecasters and the general public", "Not yet known (live)"],
     ["Forecast-Dojo, FutureSim", "Discrete events", "Search over an archive of real news (text only)", "Agents", "Already known (time-controlled replay)"],
   ];
   return h("section", { class: "section" },
-    sectionHead("related", "Related benchmarks", "Earlier benchmarks provide the input data to every system, or ask yes/no questions about events. This benchmark gives agents only the question, compares them with official forecasts, and archives every run for offline replay."),
+    sectionHead("related", "Related benchmarks", "Earlier benchmarks provide the input data to every forecaster, or ask yes/no questions about events. This benchmark gives agents only the question, compares them with official forecasts, and archives every run for offline replay."),
     h("div", { class: "card table-wrap" }, h("table", { class: "compare" },
-      h("thead", {}, h("tr", {}, ["Benchmark", "Forecast target", "Information available to the system", "Systems evaluated", "Outcome at evaluation time"].map((c) => h("th", {}, c)))),
+      h("thead", {}, h("tr", {}, ["Benchmark", "Forecast target", "Information available to the forecaster", "Forecasters evaluated", "Outcome at evaluation time"].map((c) => h("th", {}, c)))),
       h("tbody", {},
         rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { class: i ? "secondary" : null }, c)))),
         h("tr", { class: "ours" },
@@ -229,8 +254,8 @@ function related() {
       "Retrospective evaluation of LLM-based systems is unreliable. Models can recall data from before their training cutoff even when entity names are masked (Lopez-Lira et al., 2025), and in one study a web search restricted by date still returned later content for 71% of questions (arXiv:2602.00758). Live forecasting avoids both problems by design."));
 }
 
-const TOC = [["idea", "The idea"], ["questions", "Research questions"], ["definition", "Task definition"], ["scoring", "Scoring"], ["replay", "Live runs and replay"],
-  ["continual", "Continual agents"], ["systems", "Systems"], ["related", "Related benchmarks"], ["taxonomy", "Taxonomy"], ["data", "Data"]];
+const TOC = [["idea", "The idea"], ["questions", "Research questions"], ["definition", "Task definition"], ["systems", "What we compare"], ["scoring", "Scoring"],
+  ["replay", "Live runs and replay"], ["continual", "Continual agents"], ["related", "Related benchmarks"], ["taxonomy", "Taxonomy"], ["data", "Data"]];
 
 function taxonomy(index) {
   const { domains, facets } = index.taxonomy;
@@ -252,10 +277,10 @@ export function methods(app, index) {
     idea(),
     questions(),
     definition(index),
+    systems(index),
     scoringSection(),
     replay(index),
     continual(index),
-    systems(index),
     related(),
     taxonomy(index),
     h("section", { class: "section" },
@@ -270,7 +295,7 @@ export function methods(app, index) {
     h("header", { class: "page-head" },
       h("span", { class: "eyebrow" }, "Methods"),
       h("h1", {}, "How the benchmark works"),
-      h("p", { class: "lead" }, "Each task is a real-world time series published by an authoritative source. In every run, each system submits a forecast before the deadline. Forecasts are scored once the actual values are published, and every run is archived so that it can be replayed offline.")),
+      h("p", { class: "lead" }, "Each task is a real-world time series published by an authoritative source. In every run, each forecaster submits a forecast before the deadline. Forecasts are scored once the actual values are published, and every run is archived so that it can be replayed offline.")),
     h("div", { class: "methods-layout" }, toc, body));
   // the contents mark the section being read: the last one whose heading is above the top bar
   const links = [...toc.querySelectorAll("a")];

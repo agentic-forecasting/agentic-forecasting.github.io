@@ -61,10 +61,14 @@ export function host(url) {
 // Color follows the system, never its rank: an agent takes its harness's slot, so a new model
 // keeps the color and the one it replaced is drawn faded; fixed slots for the TSFMs, stable
 // spill-over slots for new ones, one dark neutral for all statistical baselines, and
-// recessive gray for the seasonal-naive reference.
+// recessive gray for the seasonal-naive reference. Chronos-3 took Chronos-2's slots the same
+// way an agent's new model does, so the retired Chronos-2 is drawn faded in them.
 // ponytail: one slot per harness; give agents their own slots if one harness runs two models.
 const HARNESS_SLOTS = { "codex-cli-": 1, "claude-code-": 2 };
 const SLOTS = {
+  "chronos-3": 3,
+  "chronos-3-univariate": 4,
+  "chronos-3-expert": 6,
   "chronos-2": 3,
   "chronos-2-univariate": 4,
   "timesfm-3": 5,
@@ -123,8 +127,38 @@ const ORGS = [
   [/^flowstate-/, "ibm", "IBM"],
   [/^antigravity-/, "google", "Google"],
 ];
-/** Whether the maker of system `id` has a logo here (others get a kind glyph, or none in the lineup). */
+/** Whether the maker of system `id` has a logo here (others get a kind glyph). */
 export const hasLogo = (id) => ORGS.some(([pattern]) => pattern.test(id));
+
+// Brand marks in their own colors, where the site introduces a system rather than plots it (the
+// overview's lineup, the methods page's cards). Colored files are shown as they are; one-color
+// marks are tinted with the brand's color, or with the text color for black marks so that they
+// show in the dark theme. Charts and tables keep logo(), tinted with the system's series color.
+// [pattern, file, colored, tint, name]
+const BRANDS = [
+  [/^codex-cli-/, "codex-color", true, null, "OpenAI Codex"],
+  [/^claude-code-/, "claudecode-color", true, null, "Anthropic Claude Code"],
+  [/^antigravity-/, "antigravity-color", true, null, "Google Antigravity"],
+  [/^grok-build-/, "grok", false, "var(--ink)", "xAI Grok"],
+  [/^kimi-code-/, "kimi-color", true, "invert-dark", "Moonshot AI Kimi"],
+  [/^qwen-code-/, "qwen-color", true, null, "Alibaba Qwen"],
+  [/^muse-code-/, "muse-color", true, null, "Meta Muse"],
+  [/^openclaw-/, "openclaw-color", true, null, "OpenClaw"],
+  [/^chronos-/, "aws", false, "#FF9900", "Amazon"],
+  [/^timesfm-/, "google-color", true, null, "Google"],
+  [/^timestral-/, "mistral-color", true, null, "Mistral AI"],
+  [/^toto-/, "datadog", false, "#632CA6", "Datadog"],
+  [/^flowstate-/, "ibm", false, "#0F62FE", "IBM"],
+];
+/** A system's brand mark in its own colors; a kind glyph in the text color when there is none. */
+export function brandIcon(id, kind = system(id).kind) {
+  const hit = BRANDS.find(([pattern]) => pattern.test(id));
+  // a colored mark drawn in black (Kimi) is inverted in the dark theme (styles.css)
+  if (hit?.[2]) return h("img", { class: `logo brand${hit[3] === "invert-dark" ? " invert-dark" : ""}`, src: `img/logos/${hit[1]}.svg`, alt: "", title: hit[4] });
+  const [file, name] = hit ? [hit[1], hit[4]] : GLYPHS[kind] || GLYPHS.tsfm;
+  const mask = `url(img/logos/${file}.svg)`;
+  return h("span", { class: "logo", "aria-hidden": "true", title: name, style: { background: hit?.[3] || "var(--ink-2)", maskImage: mask, webkitMaskImage: mask } });
+}
 // a foundation model whose maker has no logo here (t0-gamma, TiRex-2, Simons, ci-proto,
 // TimeH2O, ChakraTS) gets the TSFM glyph
 const GLYPHS = { tsfm: ["tsfm", "Foundation model"], graph: ["graph", "Graph model"], statistical: ["stats", "Statistical model"], expert: ["official", "Official forecast"], reference: ["naive", "Naive baseline"] };

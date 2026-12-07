@@ -136,7 +136,7 @@ function coverage(index) {
 function forecasters(index) {
   return h("section", { class: "section" },
     sectionHead("forecasters", "What we compare",
-      "Every system receives the same question at the same time and submits its forecast before the outcome is known."),
+      "Every forecaster receives the same question at the same time and submits its forecast before the outcome is known."),
     lineup(index));
 }
 

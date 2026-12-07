@@ -618,7 +618,7 @@ table.compare tr.ours td:first-child { padding-left: 10px; box-shadow: inset 3px
 .lineup { width: 100%; margin: 0; padding: 18px 22px 20px; display: grid; gap: 14px; }
 .lu-axis { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 11.5px; color: var(--muted); letter-spacing: 0.02em; }
 .lu-axis .lu-ramp { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--border), var(--accent)); }
-.lu-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.lu-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.9fr); gap: 12px; }
 .lu-col { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px 14px; display: grid; gap: 8px; align-content: start; background: var(--surface-1); }
 .lu-col h3 { font-size: 19px; line-height: 1.22; }
 .lu-col.focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -630,9 +630,14 @@ table.compare tr.ours td:first-child { padding-left: 10px; box-shadow: inset 3px
 .lu-runs li { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 6px; }
 .lu-runs li > b { color: var(--ink); font-weight: 600; }
 .lu-runs li .note { flex-basis: 100%; font-size: 12px; }
+.lu-col.focus .lu-runs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+@media (max-width: 600px) { .lu-col.focus .lu-runs { grid-template-columns: minmax(0, 1fr); } }
+img.logo.brand { width: 16px; height: 16px; flex: none; display: inline-block; object-fit: contain; background: none; -webkit-mask: none; mask: none; border-radius: 0; }
+:root[data-theme="dark"] img.logo.brand.invert-dark { filter: invert(1) hue-rotate(180deg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) img.logo.brand.invert-dark { filter: invert(1) hue-rotate(180deg); } }
 .lu-bar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 10px 14px; border-radius: 10px; background: var(--surface-2); font-size: 13px; color: var(--ink-2); }
 .lu-bar strong { color: var(--ink); }
-@media (max-width: 960px) { .lu-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) { .lu-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lu-col.focus { grid-column: 1 / -1; } }
 @media (max-width: 600px) { .lu-cols { grid-template-columns: minmax(0, 1fr); } }
 .section-foot { margin-top: 10px; }
 .more-systems { margin-top: 10px; }
