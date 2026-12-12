@@ -6,7 +6,7 @@
 export const DOMAINS = [
   ["energy", "Energy", ["Energy"]],
   ["weather-environment", "Weather and environment", ["Weather &", "environment"]],
-  ["space-weather", "Space weather", ["Space", "weather"]],
+  ["space-weather", "Space", ["Space"]],
   ["public-health", "Public health", ["Public", "health"]],
   ["macroeconomy", "Macroeconomy", ["Macro-", "economy"]],
   ["agriculture-food", "Agriculture and food", ["Agriculture", "& food"]],
