@@ -12,22 +12,19 @@ export const AGENT_LINKS = {
   "Kimi Code": "https://github.com/MoonshotAI/kimi-code",
   "Qwen Code": "https://github.com/QwenLM/qwen-code",
   "Muse": "https://dev.meta.ai/products/muse-code",
-  "OpenClaw": "https://github.com/openclaw/openclaw",
+  "dsh": "https://github.com/deepseek-ai/deepseek-harness#readme",
 };
 
 // [system id, agent, model, developer of the model]
 export const AGENTS = [
-  ["codex-cli-gpt-6.2-sol", "Codex", "GPT-6.2 Sol", "OpenAI"],
-  ["codex-cli-gpt-6.2-astra", "Codex", "GPT-6.2 Astra", "OpenAI"],
-  ["codex-cli-gpt-6-sol", "Codex", "GPT-6 Sol", "OpenAI"],
-  ["codex-cli-gpt-5.6-sol", "Codex", "GPT-5.6 Sol", "OpenAI"],
+  ["codex-cli-gpt-6.3-astra", "Codex", "GPT-6.3 Astra", "OpenAI"],
   ["claude-code-claude-opus-5-5", "Claude Code", "Claude Opus 5.5", "Anthropic"],
   ["antigravity-cli-gemini-4-neon", "Antigravity CLI", "Gemini 4 Neon", "Google"],
   ["grok-build-grok-4.6", "Grok Build", "Grok 4.6", "xAI"],
   ["kimi-code-kimi-k3.1-pro", "Kimi Code", "Kimi K3.1 Pro", "Moonshot AI"],
   ["qwen-code-qwen4-max", "Qwen Code", "Qwen4 Max", "Alibaba"],
   ["muse-code-muse-wonder-1.0", "Muse", "Muse Wonder 1.0", "Meta"],
-  ["openclaw-cli-deepseek-v4-flash", "OpenClaw", "DeepSeek V4.1 Flash", "DeepSeek"],
+  ["dsh-deepseek-v4.1-flash-1017", "dsh", "DeepSeek V4.1 Flash", "DeepSeek"],
 ];
 
 // [system id, name, developer, what it does, project page]
