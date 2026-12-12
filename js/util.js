@@ -61,18 +61,18 @@ export function host(url) {
 // Color follows the system, never its rank: an agent takes its harness's slot, so a new model
 // keeps the color and the one it replaced is drawn faded; fixed slots for the TSFMs, stable
 // spill-over slots for new ones, one dark neutral for all statistical baselines, and
-// recessive gray for the seasonal-naive reference. Chronos-3 took Chronos-2's slots the same
-// way an agent's new model does, so the retired Chronos-2 is drawn faded in them.
+// recessive gray for the seasonal-naive reference. Chronos-2 and Chronos-3 both run;
+// keep Chronos-3's existing slots and give Chronos-2 distinct slots.
 // ponytail: one slot per harness; give agents their own slots if one harness runs two models.
 const HARNESS_SLOTS = { "codex-cli-": 1, "claude-code-": 2 };
 const SLOTS = {
   "chronos-3": 3,
   "chronos-3-univariate": 4,
   "chronos-3-expert": 6,
-  "chronos-2": 3,
-  "chronos-2-univariate": 4,
+  "chronos-2": 11,
+  "chronos-2-univariate": 12,
   "timesfm-3": 5,
-  "chronos-2-expert": 6,
+  "chronos-2-expert": 13,
   "timesfm-3-expert": 8,
   agcrn: 9,
   "agcrn-expert": 10,

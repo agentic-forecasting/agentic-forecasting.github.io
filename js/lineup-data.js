@@ -43,6 +43,7 @@ export const FORECASTING_AGENTS = [
 // [system id, name, model page (the weights af/tsfm.py pins), developer]
 export const TSFMS = [
   ["chronos-3", "Chronos-3", "https://huggingface.co/amazon/chronos-3-large", "Amazon"],
+  ["chronos-2", "Chronos-2", "https://huggingface.co/amazon/chronos-2", "Amazon"],
   ["timesfm-3", "TimesFM-3", "https://huggingface.co/google/timesfm-3.0-pytorch", "Google"],
   ["timestral-209m", "Timestral-209M", "https://huggingface.co/mistralai/Timestral-209M", "Mistral AI"],
   ["t0-gamma", "t0-gamma", "https://huggingface.co/theforecastingcompany/t0-gamma", "The Forecasting Company"],

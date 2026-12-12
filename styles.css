@@ -55,6 +55,7 @@
   --series-8: #e34948;
   --series-9: #0f9fb5;
   --series-10: #0b6e7f;
+  --series-11: #8753a1; --series-12: #a96528; --series-13: #526f8a;
   --radius: 10px;
   --display: "Newsreader", Georgia, "Times New Roman", serif;
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
@@ -72,6 +73,7 @@
     --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
     --series-5: #d55181; --series-6: #0ca30c; --series-7: #9085e9; --series-8: #e66767;
     --series-9: #22b8cf; --series-10: #3a95a6;
+    --series-11: #b897cc; --series-12: #d89c63; --series-13: #8faac4;
   }
 }
 :root[data-theme="dark"] {
@@ -85,6 +87,7 @@
   --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
   --series-5: #d55181; --series-6: #0ca30c; --series-7: #9085e9; --series-8: #e66767;
   --series-9: #22b8cf; --series-10: #3a95a6;
+  --series-11: #b897cc; --series-12: #d89c63; --series-13: #8faac4;
 }
 
 /* Base */
