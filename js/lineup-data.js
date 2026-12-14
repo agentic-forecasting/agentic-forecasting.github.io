@@ -1,5 +1,5 @@
 // The benchmark's lineup as planned, whether or not each system has forecasts yet: every
-// general-purpose agent (configs/agents, active and pending), the forecasting agents to be run
+// general-purpose agent (configs/agents), the forecasting agents to be run
 // from X_d, and the foundation models of af/tsfm.py. The overview's "What we compare" and the
 // methods page's cards read it; update it when the lineup changes.
 
@@ -23,7 +23,7 @@ export const AGENTS = [
   ["grok-build-grok-4.6", "Grok Build", "Grok 4.6", "xAI"],
   ["kimi-code-kimi-k3.1-pro", "Kimi Code", "Kimi K3.1 Pro", "Moonshot AI"],
   ["qwen-code-qwen4-max", "Qwen Code", "Qwen4 Max", "Alibaba"],
-  ["muse-code-muse-wonder-1.0", "Muse", "Muse Wonder 1.0", "Meta"],
+  ["muse-code-muse-wonder", "Muse", "Muse Wonder 1.0", "Meta"],
   ["dsh-deepseek-v4.1-flash-1017", "dsh", "DeepSeek V4.1 Flash", "DeepSeek"],
 ];
 
