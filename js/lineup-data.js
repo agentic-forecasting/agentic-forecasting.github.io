@@ -12,7 +12,7 @@ export const AGENT_LINKS = {
   "Kimi Code": "https://github.com/MoonshotAI/kimi-code",
   "Qwen Code": "https://github.com/QwenLM/qwen-code",
   "Muse": "https://dev.meta.ai/products/muse-code",
-  "dsh": "https://github.com/deepseek-ai/deepseek-harness#readme",
+  "DeepSeek Harness": "https://github.com/deepseek-ai/deepseek-harness#readme",
 };
 
 // [system id, agent, model, developer of the model]
@@ -24,7 +24,7 @@ export const AGENTS = [
   ["kimi-code-kimi-k3.1-pro", "Kimi Code", "Kimi K3.1 Pro", "Moonshot AI"],
   ["qwen-code-qwen4-max", "Qwen Code", "Qwen4 Max", "Alibaba"],
   ["muse-code-muse-wonder", "Muse", "Muse Wonder 1.0", "Meta"],
-  ["dsh-deepseek-v4.1-flash-1017", "dsh", "DeepSeek V4.1 Flash", "DeepSeek"],
+  ["dsh-deepseek-v4.1-flash-1017", "DeepSeek Harness", "DeepSeek V4.1 Flash", "DeepSeek"],
 ];
 
 // [system id, name, developer, what it does, project page]

@@ -145,7 +145,7 @@ const BRANDS = [
   [/^qwen-code-/, "qwen-color", true, null, "Alibaba Qwen"],
   [/^muse-code-/, "muse-color", true, null, "Meta Muse"],
   [/^openclaw-/, "openclaw-color", true, null, "OpenClaw"],
-  [/^dsh-/, "deepseek", false, "#4D6BFE", "DeepSeek dsh"],
+  [/^dsh-/, "deepseek", false, "#4D6BFE", "DeepSeek Harness"],
   [/^chronos-/, "aws", false, "#FF9900", "Amazon"],
   [/^timesfm-/, "google-color", true, null, "Google"],
   [/^timestral-/, "mistral-color", true, null, "Mistral AI"],

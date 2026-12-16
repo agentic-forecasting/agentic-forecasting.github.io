@@ -279,7 +279,7 @@ const AGENT_ABOUT = {
   "Kimi Code": "Kimi Code, Moonshot AI's coding agent",
   "Qwen Code": "Qwen Code, Alibaba's coding agent",
   "Muse": "Muse Code, Meta's coding agent",
-  "dsh": "dsh, DeepSeek's agent CLI",
+  "DeepSeek Harness": "DeepSeek Harness, DeepSeek's open-source agent harness",
   "OpenClaw": "OpenClaw, an open-source agent",
 };
 
